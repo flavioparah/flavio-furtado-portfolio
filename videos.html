@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vídeos com IA — Flavio Furtado</title>
+  <meta name="description" content="Filmes curtos criados e editados com IA por Flávio Furtado.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;900&family=Playfair+Display:ital,wght@1,300&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;min-width:0}
+    body{background:#030303;color:#fff;font:300 17px/1.6 'Inter',sans-serif;margin:0;overflow-x:hidden}
+    a{color:inherit}a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+    img{display:block;width:100%}
+    #canvas-webgl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    #cursor,#cursor-follower{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;display:none}
+    #cursor{width:8px;height:8px;background:#fff}
+    #cursor-follower{width:40px;height:40px;border:1px solid #fff}
+    @media(hover:hover) and (pointer:fine){.js,.js a{cursor:none}.js #cursor,.js #cursor-follower{display:block}}
+    .back-btn{position:fixed;top:2rem;left:2rem;z-index:100;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4em;text-decoration:none;background:#030303;border:1px solid rgba(255,255,255,.3);padding:.8rem 1.5rem;transition:.3s}
+    .back-btn:hover{background:#fff;color:#000}
+    main{padding:20vh 5vw 10vh;max-width:1500px;margin:auto}
+    h1{font-size:clamp(3rem,12vw,10rem);font-weight:900;line-height:.85;letter-spacing:-.06em;margin:0}
+    h1 em{display:block;font-family:'Playfair Display',serif;font-weight:300}
+    header p{max-width:36em;margin:2.5rem 0 0;opacity:.75}
+    article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6vw;align-items:center;padding:12vh 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    article:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+    article:nth-of-type(even) .player{order:2}
+    .player{position:relative;aspect-ratio:9/16;width:100%;max-width:440px;justify-self:center;background:#111}
+    .player video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+    .js .player video{cursor:auto}
+    .player button{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;padding:0}
+    .player button::before{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;transition:width .3s}
+    .player button:hover::before{width:25%}
+    .player button::after{content:"";position:absolute;left:50%;top:50%;width:7.5%;aspect-ratio:.87;transform:translate(-40%,-50%);background:#030303;clip-path:polygon(0 0,100% 50%,0 100%)}
+    .player button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+    .player.on button{display:none}
+    section{padding-top:14vh}
+    .grupo h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:300;font-size:clamp(2.2rem,5vw,4.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
+    .grupo p{margin:0;max-width:36em;opacity:.75}
+    .info{display:grid;gap:1.4rem;justify-items:start}
+    h3{font-size:clamp(2rem,4.2vw,4rem);font-weight:900;line-height:.98;letter-spacing:-.045em;text-transform:uppercase;margin:0;text-wrap:balance}
+    .info p{margin:0;max-width:34em;opacity:.8}
+    small{font-size:14px;opacity:.65}
+    .ig{font-size:15px;line-height:44px}
+    .quadros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:480px;margin-top:.6rem}
+    .quadros img{aspect-ratio:9/16;object-fit:cover}
+    footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem;padding-top:8vh;font-size:14px}
+    footer span{opacity:.6}
+    @media(max-width:800px){article,article:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:2.2rem;padding:9vh 0}article:nth-of-type(even) .player{order:0}.back-btn{top:1rem;left:5vw}main{padding-top:16vh}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}#canvas-webgl{display:none}}
+  </style>
+</head>
+<body>
+  <canvas id="canvas-webgl"></canvas>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <a href="index.html#videos" class="back-btn">Voltar</a>
+  <main>
+    <header>
+      <h1>VÍDEOS <em>com ia</em></h1>
+      <p>Filmes curtos criados e editados com inteligência artificial.</p>
+    </header>
+
+    <section id="cev">
+      <div class="grupo"><h2>Centro de Estudos Vaishnavas</h2><p>Filosofia védica contada com humor seco e direção de arte.</p></div>
+      <article>
+        <div class="player">
+          <video src="videos/cev-alma.mp4" poster="videos/cev-alma.jpg" controls playsinline preload="none" aria-label="Somos a alma, não o corpo que ela veste"></video>
+          <button type="button" aria-label="Assistir: Somos a alma, não o corpo que ela veste"></button>
+        </div>
+        <div class="info">
+          <h3>Somos a alma, não o corpo que ela veste</h3>
+          <p>Um velório solene, com flores, velas e família de preto. No caixão, uma camisa xadrez. A tia lembra que ela foi a todos os casamentos da família.</p>
+          <small>56 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/DgkaHrZxLQz/" target="_blank" rel="noopener">Ver no Instagram</a>
+          <div class="quadros"><img src="videos/cev-alma-1.jpg" alt="" loading="lazy"><img src="videos/cev-alma-2.jpg" alt="" loading="lazy"><img src="videos/cev-alma-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="videos/cev-escafandro.mp4" poster="videos/cev-escafandro.jpg" controls playsinline preload="none" aria-label="O corpo é como um escafandro"></video>
+          <button type="button" aria-label="Assistir: O corpo é como um escafandro"></button>
+        </div>
+        <div class="info">
+          <h3>O corpo é como um escafandro</h3>
+          <p>Um guia de bordo retrô orienta João e Toby, passageiros recém-chegados ao mundo material. A busca por vida, saber e felicidade vira esteira, diploma e bolo, sempre do lado de fora do capacete.</p>
+          <small>1 min 46 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/DgSGYHsPbt0/" target="_blank" rel="noopener">Ver no Instagram</a>
+          <div class="quadros"><img src="videos/cev-escafandro-1.jpg" alt="" loading="lazy"><img src="videos/cev-escafandro-2.jpg" alt="" loading="lazy"><img src="videos/cev-escafandro-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="videos/cev-joao-toby.mp4" poster="videos/cev-joao-toby.jpg" controls playsinline preload="none" aria-label="Qual a diferença entre João e Toby?"></video>
+          <button type="button" aria-label="Assistir: Qual a diferença entre João e Toby?"></button>
+        </div>
+        <div class="info">
+          <h3>Qual a diferença entre João e Toby?</h3>
+          <p>Um estudo comparativo entre um homem e seu cachorro. Os dois comem, dormem, se defendem e se acasalam. João só faz com mais acessórios.</p>
+          <small>1 min 42 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/Df4jlOEv_R_/" target="_blank" rel="noopener">Ver no Instagram</a>
+          <div class="quadros"><img src="videos/cev-joao-toby-1.jpg" alt="" loading="lazy"><img src="videos/cev-joao-toby-2.jpg" alt="" loading="lazy"><img src="videos/cev-joao-toby-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="videos/cev-rio.mp4" poster="videos/cev-rio.jpg" controls playsinline preload="none" aria-label="Você nunca respirou duas vezes no mesmo corpo"></video>
+          <button type="button" aria-label="Assistir: Você nunca respirou duas vezes no mesmo corpo"></button>
+        </div>
+        <div class="info">
+          <h3>Você nunca respirou duas vezes no mesmo corpo</h3>
+          <p>Aquarela animada sobre Heráclito, o rio e o corpo em fluxo. A forma muda o tempo todo. O ponto de luz no centro, não.</p>
+          <small>50 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/De_43cFv5w2/" target="_blank" rel="noopener">Ver no Instagram</a>
+          <div class="quadros"><img src="videos/cev-rio-1.jpg" alt="" loading="lazy"><img src="videos/cev-rio-2.jpg" alt="" loading="lazy"><img src="videos/cev-rio-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="ias">
+      <div class="grupo"><h2>Instituto de Astrologia Sideral</h2><p>Astrologia védica com linguagem de cinema, sem cara de horóscopo.</p></div>
+      <article>
+        <div class="player">
+          <video src="videos/ias-signos.mp4" poster="videos/ias-signos.jpg" controls playsinline preload="none" aria-label="Qual é o seu signo?"></video>
+          <button type="button" aria-label="Assistir: Qual é o seu signo?"></button>
+        </div>
+        <div class="info">
+          <h3>Qual é o seu signo?</h3>
+          <p>Um contador em Belém, um pescador na Noruega e uma salva-vidas no Japão são do mesmo signo e recebem a mesma previsão. O filme mostra por que um signo só não dá conta de ninguém.</p>
+          <small>1 min 1 s</small>
+          <div class="quadros"><img src="videos/ias-signos-1.jpg" alt="" loading="lazy"><img src="videos/ias-signos-2.jpg" alt="" loading="lazy"><img src="videos/ias-signos-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="videos/ias-medida.mp4" poster="videos/ias-medida.jpg" controls playsinline preload="none" aria-label="Você não começou aqui"></video>
+          <button type="button" aria-label="Assistir: Você não começou aqui"></button>
+        </div>
+        <div class="info">
+          <h3>Você não começou aqui</h3>
+          <p>As marcas de altura na parede acompanham uma vida inteira, da menina à avó, e continuam em quem vem depois.</p>
+          <small>17 s</small>
+          <div class="quadros"><img src="videos/ias-medida-1.jpg" alt="" loading="lazy"><img src="videos/ias-medida-2.jpg" alt="" loading="lazy"><img src="videos/ias-medida-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+    </section>
+
+    <footer><span>FF Studio © 2026</span><a href="https://www.instagram.com/flavioparah/" target="_blank" rel="noopener">@flavioparah</a></footer>
+  </main>
+  <script>
+    const filmes = [...document.querySelectorAll('.player')];
+    filmes.forEach(p => {
+        const v = p.querySelector('video');
+        v.controls = false;
+        p.querySelector('button').onclick = () => { v.play(); v.focus({ preventScroll: true }); };
+        v.addEventListener('play', () => { p.classList.add('on'); v.controls = true; filmes.forEach(o => o !== p && o.querySelector('video').pause()); });
+        v.addEventListener('ended', () => { p.classList.remove('on'); v.controls = false; v.load(); });
+    });
+  </script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.body.classList.add('js');
+        // --- THREE.JS ---
+        var scene, camera, renderer, particles, cubes = [];
+        var scrollSpeed = 0;
+        var mouseX = 0, mouseY = 0;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-webgl'), antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 15;
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particles = new THREE.Points(particlesGeometry, new THREE.PointsMaterial({ size: 0.005, color: 0xffffff, transparent: true, opacity: 0.5 }));
+            scene.add(particles);
+
+            const cubeGeom = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+            const cubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.05 });
+            for(let i = 0; i < 15; i++) {
+                const cube = new THREE.Mesh(cubeGeom, cubeMat);
+                cube.position.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+                scene.add(cube);
+                cubes.push(cube);
+            }
+            animateThree();
+        }
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            particles.rotation.y += 0.001 + (scrollSpeed * 0.05);
+            cubes.forEach(cube => {
+                cube.rotation.x += 0.005; cube.rotation.y += 0.005; cube.position.z += 0.005 + (scrollSpeed * 0.1);
+                if(cube.position.z > 5) cube.position.z = -5;
+            });
+            camera.position.x += (mouseX * 0.2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+
+        // --- LENIS SCROLL ---
+        var lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+        lenis.on('scroll', (e) => { scrollSpeed = Math.abs(e.velocity) * 0.01; });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- GSAP ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.15 });
+        });
+
+
+        // Revela cada capa na rolagem
+        gsap.utils.toArray('.player').forEach(p => gsap.from(p, { clipPath: 'inset(100% 0 0 0)', duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: p, start: 'top 85%' } }));
+        initThree();
+        window.addEventListener('mousemove', (e) => { mouseX = (e.clientX / innerWidth) * 2 - 1; mouseY = (e.clientY / innerHeight) * 2 - 1; });
+        window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    }
+  </script>
+</body>
+</html>
