@@ -36,7 +36,7 @@
     
     .tag { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.6em; opacity: 0.5; margin-bottom: 1.5rem; display: block; }
     
-    .img-box { position: relative; width: 100%; height: 70vh; overflow: hidden; background: #111; margin: 3rem 0; clip-path: inset(0 100% 0 0); border-radius: 2px; }
+    .img-box { display: block; position: relative; width: 100%; height: 70vh; overflow: hidden; background: #111; margin: 3rem 0; clip-path: inset(0 100% 0 0); border-radius: 2px; }
     .img-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transform: scale(1.1); transition: transform 0.8s ease; }
 
     .side-nav { position: fixed; right: 2rem; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 0.8rem; mix-blend-mode: difference; }
@@ -124,9 +124,9 @@
 
     <section id="awards">
       <span class="tag">Reconhecimentos:</span>
-      <div class="img-box">
+      <a href="awards.html" target="_blank" rel="noopener" aria-label="Ver premiação" class="img-box">
         <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/awards.png" alt="Awards">
-      </div>
+      </a>
       <div class="mask-v"><h2 class="text-6xl md:text-[8vw] font-black">AWARDS</h2></div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mt-10">
         <div class="border-t border-white/20 pt-6">
@@ -143,9 +143,9 @@
 
     <section id="videos">
       <span class="tag">Direção com IA:</span>
-      <div class="img-box">
+      <a href="videos.html" aria-label="Assistir aos filmes" class="img-box">
         <img src="videos/capa.jpg" alt="Quadros de filmes curtos feitos com IA">
-      </div>
+      </a>
       <div class="mask-v" style="padding-top:2.5vw"><h2 class="giant-title">VÍDEOS</h2></div>
       <div class="mask-h"><h2 class="giant-title serif-italic">com ia</h2></div>
       <p class="max-w-xl text-xl font-light opacity-60 mt-6">Filmes curtos criados e editados com inteligência artificial.</p>
@@ -154,9 +154,9 @@
 
     <section id="games">
       <span class="tag">Mundos Interactivos:</span>
-      <div class="img-box">
+      <a href="games.html" target="_blank" rel="noopener" aria-label="Ver games" class="img-box">
         <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/staying-the-game.gif" alt="Games">
-      </div>
+      </a>
       <div class="mask-h"><h2 class="giant-title">GAMES</h2></div>
       <p class="max-w-xl text-xl font-light opacity-60 mt-6">Narrativa cinemática e gameplay visceral. Fundador da Parampara Game Studio.</p>
       <a href="games.html" target="_blank" class="section-link">Explore Parampara</a>
@@ -165,9 +165,9 @@
     <section id="ad">
       <span class="tag">Estratégia Criativa:</span>
       <div class="mask-v"><h2 class="giant-title text-right">ADS</h2></div>
-      <div class="img-box h-[50vh]">
+      <a href="ads.html" aria-label="Ver portfólio criativo" class="img-box h-[50vh]">
         <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/galileu.gif" alt="Advertising">
-      </div>
+      </a>
       <div class="text-right">
         <p class="text-3xl font-light italic serif-italic">Liderança criativa em grandes agências.</p>
         <a href="ads.html" class="section-link">Portfólio Criativo</a>
@@ -176,9 +176,9 @@
 
     <section id="startups">
       <span class="tag">Novos Negócios:</span>
-      <div class="img-box h-[40vh]">
+      <a href="https://pyzprotocol.org" target="_blank" rel="noopener" aria-label="Abrir Pyrolyzer" class="img-box h-[40vh]">
         <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/turn waste into wealth.jpeg" alt="Startups">
-      </div>
+      </a>
       <div class="mask-h"><h2 class="giant-title">web3</h2></div>
       <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-12">
         <div class="space-y-4">
@@ -197,9 +197,9 @@
     <section id="illustrations">
       <span class="tag">Craft Visual:</span>
       <div class="grid md:grid-cols-2 gap-12 items-center">
-        <div class="img-box !h-[70vh] !m-0">
+        <a href="art.html" aria-label="Ver galeria" class="img-box !h-[70vh] !m-0">
           <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/imponderability.jpg" alt="Art Craft">
-        </div>
+        </a>
         <div>
           <div class="mask-v"><h2 class="text-7xl md:text-9xl font-black">ART</h2></div>
           <div class="mask-v"><h2 class="text-7xl md:text-9xl font-black serif-italic">craft</h2></div>
@@ -216,9 +216,9 @@
         <p class="max-w-3xl mx-auto text-xl font-light opacity-60 leading-relaxed mt-10">
           "Ensaior, inputs e outputs filosófico/científicos."
         </p>
-        <div class="img-box h-[40vh] mt-10">
+        <a href="https://flaviofurtado.com.br" aria-label="Abrir manifesto" class="img-box h-[40vh] mt-10">
           <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/neuralchip.png" alt="Philosophy">
-        </div>
+        </a>
         <a href="https://flaviofurtado.com.br" class="section-link">Aceder Manifesto</a>
       </div>
     </section>
@@ -243,9 +243,9 @@
           <p class="text-xs opacity-50 leading-relaxed uppercase tracking-widest">Resolver problemas globais exige empatia.</p>
         </a>
       </div>
-      <div class="img-box h-[30vh] mt-12">
+      <a href="atmai.html" aria-label="Ler AtmAI: Dharma Digital" class="img-box h-[30vh] mt-12">
         <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/conceito-a-gente-molda.jpg">
-      </div>
+      </a>
     </section>
 
     <section id="about">
@@ -259,9 +259,9 @@
           <a href="https://www.linkedin.com/in/flavioparah/" target="_blank" class="section-link">LinkedIn Perfil</a>
         </div>
         <div class="col-span-12 lg:col-span-5">
-           <div class="img-box !h-[60vh] !m-0 grayscale">
+           <a href="https://www.linkedin.com/in/flavioparah/" target="_blank" rel="noopener" aria-label="Abrir perfil no LinkedIn" class="img-box !h-[60vh] !m-0 grayscale">
              <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/hero-portrait.png" alt="Flavio Furtado Profile">
-           </div>
+           </a>
         </div>
       </div>
     </section>
