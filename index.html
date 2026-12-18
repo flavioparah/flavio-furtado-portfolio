@@ -34,6 +34,11 @@
 
     section { position: relative; width: 100%; min-height: 100vh; z-index: 10; display: flex; flex-direction: column; justify-content: center; padding: 15vh 8vw; mix-blend-mode: exclusion; border-bottom: 1px solid rgba(255,255,255,0.05); }
     
+    #hero { mix-blend-mode: normal; }
+    .reel { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 3rem 0 0; background: #111; overflow: hidden; border-radius: 2px; }
+    .reel video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .reel-som { position: absolute; right: 1rem; bottom: 1rem; min-height: 44px; padding: 0 1.2rem; background: rgba(3,3,3,0.7); color: #fff; border: 1px solid rgba(255,255,255,0.4); font-size: 10px; font-weight: 900; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; }
+    .reel-som:hover, .reel-som:focus-visible { background: #fff; color: #000; }
     .tag { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.6em; opacity: 0.5; margin-bottom: 1.5rem; display: block; }
     
     .img-box { display: block; position: relative; width: 100%; height: 70vh; overflow: hidden; background: #111; margin: 3rem 0; clip-path: inset(0 100% 0 0); border-radius: 2px; }
@@ -114,6 +119,10 @@
       <span class="tag">EU CRIO</span>
       <div class="mask-v"><h1 class="giant-title">VALOR</h1></div>
       <div class="mask-h"><h1 class="giant-title serif-italic">& percepção</h1></div>
+      <div class="reel">
+        <video id="reel" src="videos/abertura.mp4" poster="videos/abertura.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Showreel de Flávio Furtado"></video>
+        <button type="button" class="reel-som" id="reel-som" aria-pressed="false">Ativar som</button>
+      </div>
       <div class="mt-12 max-w-lg">
         <p class="text-[11px] opacity-60 uppercase tracking-[0.4em] leading-relaxed">
         Onde a estética encontra a substância.
@@ -349,5 +358,16 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
   </script>
+<script>
+  (function () {
+    var v = document.getElementById('reel'), b = document.getElementById('reel-som');
+    if (!v) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+    b.onclick = function () {
+      v.muted = !v.muted; if (!v.muted) v.play();
+      b.textContent = v.muted ? 'Ativar som' : 'Desativar som'; b.setAttribute('aria-pressed', String(!v.muted));
+    };
+  })();
+</script>
 </body>
 </html>
