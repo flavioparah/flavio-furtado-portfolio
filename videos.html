@@ -49,8 +49,7 @@
     footer span{opacity:.6}
     @media(max-width:800px){article,article:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:2.2rem;padding:9vh 0}article:nth-of-type(even) .player{order:0}.back-btn{top:1rem;left:5vw}main{padding-top:16vh}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}#canvas-webgl{display:none}}
-  </style>
-</head>
+  </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/videos.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/videos.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/videos.html"><style id="lang-css">.lang-sw{position:fixed;right:1.5rem;bottom:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.45;padding:17px 8px 17px 11px;border:1px solid transparent}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.5)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}</style></head>
 <body>
   <canvas id="canvas-webgl"></canvas>
   <div id="cursor"></div>
@@ -234,6 +233,5 @@
         window.addEventListener('mousemove', (e) => { mouseX = (e.clientX / innerWidth) * 2 - 1; mouseY = (e.clientY / innerHeight) * 2 - 1; });
         window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
     }
-  </script>
-</body>
+  </script><nav class="lang-sw" aria-label="Idioma / Language"><a href="videos.html" lang="pt-BR" hreflang="pt-BR" aria-current="true">PT</a><a href="en/videos.html" lang="en" hreflang="en">EN</a></nav></body>
 </html>

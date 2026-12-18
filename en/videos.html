@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Videos — Flavio Furtado</title>
+  <meta name="description" content="Short films created and edited with AI by Flávio Furtado.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;900&family=Playfair+Display:ital,wght@1,300&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;min-width:0}
+    body{background:#030303;color:#fff;font:300 17px/1.6 'Inter',sans-serif;margin:0;overflow-x:hidden}
+    a{color:inherit}a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+    img{display:block;width:100%}
+    #canvas-webgl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    #cursor,#cursor-follower{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;display:none}
+    #cursor{width:8px;height:8px;background:#fff}
+    #cursor-follower{width:40px;height:40px;border:1px solid #fff}
+    @media(hover:hover) and (pointer:fine){.js,.js a{cursor:none}.js #cursor,.js #cursor-follower{display:block}}
+    .back-btn{position:fixed;top:2rem;left:2rem;z-index:100;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4em;text-decoration:none;background:#030303;border:1px solid rgba(255,255,255,.3);padding:.8rem 1.5rem;transition:.3s}
+    .back-btn:hover{background:#fff;color:#000}
+    main{padding:20vh 5vw 10vh;max-width:1500px;margin:auto}
+    h1{font-size:clamp(3rem,12vw,10rem);font-weight:900;line-height:.85;letter-spacing:-.06em;margin:0}
+    h1 em{display:block;font-family:'Playfair Display',serif;font-weight:300}
+    header p{max-width:36em;margin:2.5rem 0 0;opacity:.75}
+    article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6vw;align-items:center;padding:12vh 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    article:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+    article:nth-of-type(even) .player{order:2}
+    .player{position:relative;aspect-ratio:9/16;width:100%;max-width:440px;justify-self:center;background:#111}
+    .player video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+    .js .player video{cursor:auto}
+    .player button{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;padding:0}
+    .player button::before{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;transition:width .3s}
+    .player button:hover::before{width:25%}
+    .player button::after{content:"";position:absolute;left:50%;top:50%;width:7.5%;aspect-ratio:.87;transform:translate(-40%,-50%);background:#030303;clip-path:polygon(0 0,100% 50%,0 100%)}
+    .player button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+    .player.on button{display:none}
+    section{padding-top:14vh}
+    .grupo h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:300;font-size:clamp(2.2rem,5vw,4.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
+    .grupo p{margin:0;max-width:36em;opacity:.75}
+    .info{display:grid;gap:1.4rem;justify-items:start}
+    h3{font-size:clamp(2rem,4.2vw,4rem);font-weight:900;line-height:.98;letter-spacing:-.045em;text-transform:uppercase;margin:0;text-wrap:balance}
+    .info p{margin:0;max-width:34em;opacity:.8}
+    small{font-size:14px;opacity:.65}
+    .ig{font-size:15px;line-height:44px}
+    .quadros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:480px;margin-top:.6rem}
+    .quadros img{aspect-ratio:9/16;object-fit:cover}
+    footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem;padding-top:8vh;font-size:14px}
+    footer span{opacity:.6}
+    @media(max-width:800px){article,article:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:2.2rem;padding:9vh 0}article:nth-of-type(even) .player{order:0}.back-btn{top:1rem;left:5vw}main{padding-top:16vh}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}#canvas-webgl{display:none}}
+  </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/videos.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/videos.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/videos.html"><style id="lang-css">.lang-sw{position:fixed;right:1.5rem;bottom:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.45;padding:17px 8px 17px 11px;border:1px solid transparent}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.5)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}</style></head>
+<body>
+  <canvas id="canvas-webgl"></canvas>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <a href="index.html#videos" class="back-btn">Back</a>
+  <main>
+    <header>
+      <h1>VIDEOS <em>with ai</em></h1>
+      <p>Short films created and edited with artificial intelligence.</p>
+    </header>
+
+    <section id="cev">
+      <div class="grupo"><h2>Center for Vaishnava Studies</h2><p>Vedic philosophy told with deadpan humor and art direction.</p></div>
+      <article>
+        <div class="player">
+          <video src="../videos/cev-alma.mp4" poster="../videos/cev-alma.jpg" controls playsinline preload="none" aria-label="We are the soul, not the body it wears"></video>
+          <button type="button" aria-label="Watch: We are the soul, not the body it wears"></button>
+        </div>
+        <div class="info">
+          <h3>We are the soul, not the body it wears</h3>
+          <p>A solemn funeral, with flowers, candles and family in black. In the coffin lies a plaid shirt. The aunt recalls it went to every family wedding.</p>
+          <small>56 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/DgkaHrZxLQz/" target="_blank" rel="noopener">View on Instagram</a>
+          <div class="quadros"><img src="../videos/cev-alma-1.jpg" alt="" loading="lazy"><img src="../videos/cev-alma-2.jpg" alt="" loading="lazy"><img src="../videos/cev-alma-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="../videos/cev-joao-toby.mp4" poster="../videos/cev-joao-toby.jpg" controls playsinline preload="none" aria-label="What's the difference between João and Toby?"></video>
+          <button type="button" aria-label="Watch: What's the difference between João and Toby?"></button>
+        </div>
+        <div class="info">
+          <h3>What's the difference between João and Toby?</h3>
+          <p>A comparative study of a man and his dog. Both eat, sleep, defend themselves and mate. João just does it with more accessories.</p>
+          <small>1 min 42 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/Df4jlOEv_R_/" target="_blank" rel="noopener">View on Instagram</a>
+          <div class="quadros"><img src="../videos/cev-joao-toby-1.jpg" alt="" loading="lazy"><img src="../videos/cev-joao-toby-2.jpg" alt="" loading="lazy"><img src="../videos/cev-joao-toby-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="../videos/cev-escafandro.mp4" poster="../videos/cev-escafandro.jpg" controls playsinline preload="none" aria-label="The body is like a diving suit"></video>
+          <button type="button" aria-label="Watch: The body is like a diving suit"></button>
+        </div>
+        <div class="info">
+          <h3>The body is like a diving suit</h3>
+          <p>A retro onboard guide briefs João and Toby, passengers just arrived in the material world. The search for life, knowledge and happiness becomes a treadmill, a diploma and a cake, always outside the helmet.</p>
+          <small>1 min 46 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/DgSGYHsPbt0/" target="_blank" rel="noopener">View on Instagram</a>
+          <div class="quadros"><img src="../videos/cev-escafandro-1.jpg" alt="" loading="lazy"><img src="../videos/cev-escafandro-2.jpg" alt="" loading="lazy"><img src="../videos/cev-escafandro-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="../videos/cev-rio.mp4" poster="../videos/cev-rio.jpg" controls playsinline preload="none" aria-label="You never breathed twice in the same body"></video>
+          <button type="button" aria-label="Watch: You never breathed twice in the same body"></button>
+        </div>
+        <div class="info">
+          <h3>You never breathed twice in the same body</h3>
+          <p>An animated watercolor about Heraclitus, the river and the body in flux. The form keeps changing. The point of light at its center does not.</p>
+          <small>50 s</small>
+          <a class="ig" href="https://www.instagram.com/reel/De_43cFv5w2/" target="_blank" rel="noopener">View on Instagram</a>
+          <div class="quadros"><img src="../videos/cev-rio-1.jpg" alt="" loading="lazy"><img src="../videos/cev-rio-2.jpg" alt="" loading="lazy"><img src="../videos/cev-rio-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="ias">
+      <div class="grupo"><h2>Institute of Sidereal Astrology</h2><p>Vedic astrology in the language of cinema, not horoscopes.</p></div>
+      <article>
+        <div class="player">
+          <video src="../videos/ias-signos.mp4" poster="../videos/ias-signos.jpg" controls playsinline preload="none" aria-label="What's your sign?"></video>
+          <button type="button" aria-label="Watch: What's your sign?"></button>
+        </div>
+        <div class="info">
+          <h3>What's your sign?</h3>
+          <p>An accountant in Belém, a fisherman in Norway and a lifeguard in Japan share a sign and get the same forecast. The film shows why one sign alone can't describe anyone.</p>
+          <small>1 min 1 s</small>
+          <div class="quadros"><img src="../videos/ias-signos-1.jpg" alt="" loading="lazy"><img src="../videos/ias-signos-2.jpg" alt="" loading="lazy"><img src="../videos/ias-signos-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+      <article>
+        <div class="player">
+          <video src="../videos/ias-medida.mp4" poster="../videos/ias-medida.jpg" controls playsinline preload="none" aria-label="You didn't start here"></video>
+          <button type="button" aria-label="Watch: You didn't start here"></button>
+        </div>
+        <div class="info">
+          <h3>You didn't start here</h3>
+          <p>Height marks on a wall follow a whole life, from girl to grandmother, and carry on in whoever comes next.</p>
+          <small>17 s</small>
+          <div class="quadros"><img src="../videos/ias-medida-1.jpg" alt="" loading="lazy"><img src="../videos/ias-medida-2.jpg" alt="" loading="lazy"><img src="../videos/ias-medida-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+    </section>
+
+    <footer><span>FF Studio © 2026</span><a href="https://www.instagram.com/flavioparah/" target="_blank" rel="noopener">@flavioparah</a></footer>
+  </main>
+  <script>
+    const filmes = [...document.querySelectorAll('.player')];
+    filmes.forEach(p => {
+        const v = p.querySelector('video');
+        v.controls = false;
+        p.querySelector('button').onclick = () => { v.play(); v.focus({ preventScroll: true }); };
+        v.addEventListener('play', () => { p.classList.add('on'); v.controls = true; filmes.forEach(o => o !== p && o.querySelector('video').pause()); });
+        v.addEventListener('ended', () => { p.classList.remove('on'); v.controls = false; v.load(); });
+    });
+  </script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.body.classList.add('js');
+        // --- THREE.JS ---
+        var scene, camera, renderer, particles, cubes = [];
+        var scrollSpeed = 0;
+        var mouseX = 0, mouseY = 0;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-webgl'), antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 15;
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particles = new THREE.Points(particlesGeometry, new THREE.PointsMaterial({ size: 0.005, color: 0xffffff, transparent: true, opacity: 0.5 }));
+            scene.add(particles);
+
+            const cubeGeom = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+            const cubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.05 });
+            for(let i = 0; i < 15; i++) {
+                const cube = new THREE.Mesh(cubeGeom, cubeMat);
+                cube.position.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+                scene.add(cube);
+                cubes.push(cube);
+            }
+            animateThree();
+        }
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            particles.rotation.y += 0.001 + (scrollSpeed * 0.05);
+            cubes.forEach(cube => {
+                cube.rotation.x += 0.005; cube.rotation.y += 0.005; cube.position.z += 0.005 + (scrollSpeed * 0.1);
+                if(cube.position.z > 5) cube.position.z = -5;
+            });
+            camera.position.x += (mouseX * 0.2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+
+        // --- LENIS SCROLL ---
+        var lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+        lenis.on('scroll', (e) => { scrollSpeed = Math.abs(e.velocity) * 0.01; });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- GSAP ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.15 });
+        });
+
+
+        // Revela cada capa na rolagem
+        gsap.utils.toArray('.player').forEach(p => gsap.from(p, { clipPath: 'inset(100% 0 0 0)', duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: p, start: 'top 85%' } }));
+        initThree();
+        window.addEventListener('mousemove', (e) => { mouseX = (e.clientX / innerWidth) * 2 - 1; mouseY = (e.clientY / innerHeight) * 2 - 1; });
+        window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    }
+  </script><nav class="lang-sw" aria-label="Idioma / Language"><a href="../videos.html" lang="pt-BR" hreflang="pt-BR">PT</a><a href="videos.html" lang="en" hreflang="en" aria-current="true">EN</a></nav></body>
+</html>

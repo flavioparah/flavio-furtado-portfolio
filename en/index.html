@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flavio Furtado — Value & Perception</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;900&family=Playfair+Display:ital,wght@1,300&display=swap" rel="stylesheet" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root { --bg: #030303; --fg: #ffffff; }
+    body { background-color: var(--bg); color: var(--fg); font-family: 'Inter', sans-serif; margin: 0; overflow-x: hidden; cursor: none; }
+
+    #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+    #cursor { position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; }
+    #cursor-follower { 
+      position: fixed; width: 40px; height: 40px; border: 1px solid white; border-radius: 50%; pointer-events: none; z-index: 9998; mix-blend-mode: difference;
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    }
+
+    .giant-title { font-size: clamp(3rem, 12vw, 18rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.06em; text-transform: uppercase; }
+    .serif-italic { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 300; text-transform: lowercase; }
+
+    .mask-v { clip-path: inset(100% 0 0 0); display: block; transition: clip-path 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+    .mask-h { clip-path: inset(0 100% 0 0); display: block; transition: clip-path 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+
+    section { position: relative; width: 100%; min-height: 100vh; z-index: 10; display: flex; flex-direction: column; justify-content: center; padding: 15vh 8vw; mix-blend-mode: exclusion; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    
+    #hero { mix-blend-mode: normal; }
+    .reel { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 3rem 0 0; background: #111; overflow: hidden; border-radius: 2px; }
+    .reel video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .reel-som { position: absolute; right: 1rem; bottom: 1rem; min-height: 44px; padding: 0 1.2rem; background: rgba(3,3,3,0.7); color: #fff; border: 1px solid rgba(255,255,255,0.4); font-size: 10px; font-weight: 900; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; }
+    .reel-som:hover, .reel-som:focus-visible { background: #fff; color: #000; }
+    .tag { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.6em; opacity: 0.5; margin-bottom: 1.5rem; display: block; }
+    
+    .img-box { display: block; position: relative; width: 100%; height: 70vh; overflow: hidden; background: #111; margin: 3rem 0; clip-path: inset(0 100% 0 0); border-radius: 2px; }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transform: scale(1.1); transition: transform 0.8s ease; }
+
+    .side-nav { position: fixed; right: 2rem; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 0.8rem; mix-blend-mode: difference; }
+    .side-dot { width: 6px; height: 6px; border: 1px solid white; border-radius: 50%; transition: all 0.3s ease; cursor: pointer; }
+    .side-dot:hover { background: rgba(255,255,255,0.5); }
+
+    .section-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1rem 2.5rem;
+      border: 1px solid rgba(255,255,255,0.3);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      transition: all 0.4s ease;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(5px);
+    }
+    .section-link:hover { background: white; color: black; padding-left: 3.5rem; }
+
+    #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: #fff; width: 0%; z-index: 1000; }
+
+    .insight-card {
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 2rem;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+    .insight-card:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.6);
+      transform: translateY(-5px);
+    }
+  </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/index.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/index.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/index.html"><style id="lang-css">.lang-sw{position:fixed;right:1.5rem;bottom:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.45;padding:17px 8px 17px 11px;border:1px solid transparent}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.5)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}</style></head>
+<body>
+
+  <div id="progress-bar"></div>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <div id="canvas-container"></div>
+
+  <div class="side-nav hidden lg:flex">
+    <a href="#hero" class="side-dot"></a>
+    <a href="#awards" class="side-dot"></a>
+    <a href="#videos" class="side-dot"></a>
+    <a href="#games" class="side-dot"></a>
+    <a href="#ad" class="side-dot"></a>
+    <a href="#startups" class="side-dot"></a>
+    <a href="#illustrations" class="side-dot"></a>
+    <a href="#philosophy" class="side-dot"></a>
+    <a href="#insights" class="side-dot"></a>
+    <a href="#about" class="side-dot"></a>
+    <a href="#contact" class="side-dot"></a>
+  </div>
+
+  <header class="fixed top-0 left-0 w-full p-8 z-[100] flex justify-between items-start mix-blend-difference">
+    <div class="font-black text-xl tracking-tighter">FLÁVIO FURTADO</div>
+    <nav class="flex flex-col gap-2 text-right text-[10px] font-black uppercase tracking-widest opacity-60">
+      <a href="#hero" class="hover:opacity-100">Value</a>
+      <a href="#games" class="hover:opacity-100">Projects</a>
+      <a href="#insights" class="hover:opacity-100">Insights</a>
+      <a href="#about" class="hover:opacity-100">Profile</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero">
+      <span class="tag">I CREATE</span>
+      <div class="mask-v"><h1 class="giant-title">VALUE</h1></div>
+      <div class="mask-h"><h1 class="giant-title serif-italic">& perception</h1></div>
+      <div class="reel">
+        <video id="reel" src="../videos/abertura.mp4" poster="../videos/abertura.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Flávio Furtado showreel"></video>
+        <button type="button" class="reel-som" id="reel-som" aria-pressed="false">Sound on</button>
+      </div>
+      <div class="mt-12 max-w-lg">
+        <p class="text-[11px] opacity-60 uppercase tracking-[0.4em] leading-relaxed">
+        Where aesthetics meets substance.
+        </p>
+        <a href="#about" class="section-link">Discover the Vision</a>
+      </div>
+    </section>
+
+    <section id="awards">
+      <span class="tag">Recognition:</span>
+      <a href="awards.html" target="_blank" rel="noopener" aria-label="View awards" class="img-box">
+        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/awards.png" alt="Awards">
+      </a>
+      <div class="mask-v"><h2 class="text-6xl md:text-[8vw] font-black">AWARDS</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mt-10">
+        <div class="border-t border-white/20 pt-6">
+          <h4 class="font-black uppercase text-xl">HackerNoon 2024</h4>
+          <p class="text-sm opacity-40 uppercase tracking-widest mt-2">2nd Place, Startup of the Year (Games)</p>
+        </div>
+        <div class="border-t border-white/20 pt-6">
+          <h4 class="font-black uppercase text-xl">Game Jam Plus</h4>
+          <p class="text-sm opacity-40 uppercase tracking-widest mt-2">Best Narrative Design — Ghostein</p>
+        </div>
+      </div>
+      <a href="awards.html" target="_blank" class="section-link">View Awards</a>
+    </section>
+
+    <section id="videos">
+      <span class="tag">Directed with AI:</span>
+      <a href="videos.html" aria-label="Watch the films" class="img-box">
+        <img src="../videos/capa.jpg" alt="Stills from short films made with AI">
+      </a>
+      <div class="mask-v" style="padding-top:2.5vw"><h2 class="giant-title">VIDEOS</h2></div>
+      <div class="mask-h"><h2 class="giant-title serif-italic">with ai</h2></div>
+      <p class="max-w-xl text-xl font-light opacity-60 mt-6">Short films created and edited with artificial intelligence.</p>
+      <a href="videos.html" class="section-link self-start">Watch the films</a>
+    </section>
+
+    <section id="games">
+      <span class="tag">Interactive Worlds:</span>
+      <a href="games.html" target="_blank" rel="noopener" aria-label="View games" class="img-box">
+        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/staying-the-game.gif" alt="Games">
+      </a>
+      <div class="mask-h"><h2 class="giant-title">GAMES</h2></div>
+      <p class="max-w-xl text-xl font-light opacity-60 mt-6">Cinematic storytelling and visceral gameplay. Founder of Parampara Game Studio.</p>
+      <a href="games.html" target="_blank" class="section-link">Explore Parampara</a>
+    </section>
+
+    <section id="ad">
+      <span class="tag">Creative Strategy:</span>
+      <div class="mask-v"><h2 class="giant-title text-right">ADS</h2></div>
+      <a href="ads.html" aria-label="View creative portfolio" class="img-box h-[50vh]">
+        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/galileu.gif" alt="Advertising">
+      </a>
+      <div class="text-right">
+        <p class="text-3xl font-light italic serif-italic">Creative leadership at major agencies.</p>
+        <a href="ads.html" class="section-link">Creative Portfolio</a>
+      </div>
+    </section>
+
+    <section id="startups">
+      <span class="tag">New Ventures:</span>
+      <a href="https://pyzprotocol.org" target="_blank" rel="noopener" aria-label="Open Pyrolyzer" class="img-box h-[40vh]">
+        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/turn waste into wealth.jpeg" alt="Startups">
+      </a>
+      <div class="mask-h"><h2 class="giant-title">startups</h2></div>
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div class="space-y-4">
+          <h3 class="text-4xl font-black">PYROLYZER</h3>
+          <p class="opacity-50 uppercase tracking-[0.3em] text-xs">Turning waste into wealth.</p>
+          <a href="https://pyzprotocol.org" target="_blank" class="section-link">Visit Pyrolyzer</a>
+        </div>
+        <div class="space-y-4">
+          <h3 class="text-4xl font-black">ATMAI</h3>
+          <p class="opacity-50 uppercase tracking-[0.3em] text-xs">AI infrastructure with the soul of your business.</p>
+          <a href="https://atmai.me" target="_blank" class="section-link">Visit AtmAI</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="illustrations">
+      <span class="tag">Visual Craft:</span>
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <a href="art.html" aria-label="View gallery" class="img-box !h-[70vh] !m-0">
+          <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/imponderability.jpg" alt="Art Craft">
+        </a>
+        <div>
+          <div class="mask-v"><h2 class="text-7xl md:text-9xl font-black">ART</h2></div>
+          <div class="mask-v"><h2 class="text-7xl md:text-9xl font-black serif-italic">craft</h2></div>
+          <p class="mt-6 text-lg opacity-50 uppercase tracking-widest font-light">Exploring the borders between the digital and the organic through original linework.</p>
+          <a href="art.html" class="section-link">View Gallery</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="philosophy">
+      <span class="tag">Human Ethos</span>
+      <div class="text-center py-20">
+        <div class="mask-v"><h2 class="giant-title">PHILOSOPHY</h2></div>
+        <p class="max-w-3xl mx-auto text-xl font-light opacity-60 leading-relaxed mt-10">
+          "Essays: philosophical and scientific inputs and outputs."
+        </p>
+        <a href="https://flaviofurtado.com.br" aria-label="Open manifesto" class="img-box h-[40vh] mt-10">
+          <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/neuralchip.png" alt="Philosophy">
+        </a>
+        <a href="https://flaviofurtado.com.br" class="section-link">Read Manifesto</a>
+      </div>
+    </section>
+
+    <section id="insights">
+      <span class="tag">Teses & Artigos</span>
+      <div class="mask-h"><h2 class="giant-title serif-italic">insights</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
+        <a href="../atmai.html" class="insight-card">
+          <span class="text-[9px] opacity-40">INSIGHT — 01</span>
+          <h4 class="text-xl font-black mt-4 mb-2 uppercase">AtmAI: Digital Dharma</h4>
+          <p class="text-xs opacity-50 leading-relaxed uppercase tracking-widest">An ontological and pragmatic approach to the ethical and economic coexistence of human and artificial intelligence.</p>
+        </a>
+        <a href="../dialetica.html" class="insight-card">
+          <span class="text-[9px] opacity-40">INSIGHT — 02</span>
+          <h4 class="text-xl font-black mt-4 mb-2 uppercase">Dialectics: Metaphysical vs Materialist</h4>
+          <p class="text-xs opacity-50 leading-relaxed uppercase tracking-widest">Nature is in motion, so no principle is neutral. Every principle shapes human nature, for better or worse.</p>
+        </a>
+      </div>
+      <a href="../atmai.html" aria-label="Read AtmAI: Digital Dharma" class="img-box h-[30vh] mt-12">
+        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/conceito-a-gente-molda.jpg">
+      </a>
+    </section>
+
+    <section id="about">
+      <span class="tag">11 Profile</span>
+      <div class="grid grid-cols-12 gap-10">
+        <div class="col-span-12 lg:col-span-7">
+          <div class="mask-v"><h2 class="text-6xl font-black mb-8">CREATIVE DIRECTION<br>& INOVAÇÃO</h2></div>
+          <div class="space-y-6 text-lg opacity-60 leading-relaxed font-light">
+            <p>Creative entrepreneur trained at Miami Ad School São Paulo.</p>
+          </div>
+          <a href="https://www.linkedin.com/in/flavioparah/" target="_blank" class="section-link">LinkedIn Profile</a>
+        </div>
+        <div class="col-span-12 lg:col-span-5">
+           <a href="https://www.linkedin.com/in/flavioparah/" target="_blank" rel="noopener" aria-label="Open LinkedIn profile" class="img-box !h-[60vh] !m-0 grayscale">
+             <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/hero-portrait.png" alt="Flavio Furtado Profile">
+           </a>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact" class="min-h-screen flex flex-col justify-center items-center p-8 relative z-10 mix-blend-exclusion">
+      <span class="tag">Open to Partnerships</span>
+      <div class="mask-v text-center">
+        <a href="mailto:contato@flaviofurtado.com" class="text-[12vw] font-black hover:opacity-20 transition-all leading-none">LET'S TALK</a>
+      </div>
+      <div class="absolute bottom-10 w-full px-20 flex justify-between text-[10px] uppercase tracking-widest opacity-30">
+        <div>BRAZIL · AMAZON · BELÉM</div>
+        <div>FF Studio © 2026</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // 1. Smooth Scroll (Lenis)
+    const lenis = new Lenis({ duration: 1.4 });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    // 2. Cursor Logic
+    const cursor = document.getElementById('cursor');
+    const follower = document.getElementById('cursor-follower');
+    window.addEventListener('mousemove', (e) => {
+      gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+      gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.15 });
+    });
+
+    // 3. Three.js - Configuração do Fundo Interativo
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    // Geometria ampliada para ocupar a tela e manter profundidade
+    const geometry = new THREE.TorusKnotGeometry(12, 4, 200, 32);
+    const material = new THREE.MeshNormalMaterial({ wireframe: true, transparent: true, opacity: 0.15 });
+    const torus = new THREE.Mesh(geometry, material);
+    scene.add(torus);
+
+    // Começa PRÓXIMO para envolver o site no Hero
+    camera.position.z = 25; 
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Timeline para interagir com o elemento 3D durante o Scroll
+    const tl3d = gsap.timeline({
+      scrollTrigger: {
+        trigger: "body",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1.2
+      }
+    });
+
+    // Passeio de câmera e rotação constante
+    tl3d.to(camera.position, { z: -15, ease: "none" }) // Avança pelo objeto sem sumir
+        .to(torus.rotation, { z: Math.PI * 2, x: Math.PI * 1.5, ease: "none" }, 0);
+
+    // 4. Animações de Interface Existentes
+    gsap.utils.toArray('.img-box').forEach(box => {
+      gsap.to(box, { clipPath: 'inset(0 0% 0 0)', scrollTrigger: { trigger: box, start: 'top 85%', end: 'top 40%', scrub: 1 } });
+    });
+
+    gsap.utils.toArray('.mask-v, .mask-h').forEach(el => {
+      gsap.to(el, { clipPath: el.classList.contains('mask-v') ? 'inset(0% 0 0 0)' : 'inset(0 0% 0 0)', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 75%', scrub: 0.5 } });
+    });
+
+    // Barra de progresso baseada no scroll
+    gsap.to("#progress-bar", {
+      width: "100%", ease: "none",
+      scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 0.3 }
+    });
+
+    // Loop de animação (rotação base sutil)
+    function animate() { 
+      torus.rotation.y += 0.002; 
+      renderer.render(scene, camera); 
+      requestAnimationFrame(animate); 
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+<script>
+  (function () {
+    var v = document.getElementById('reel'), b = document.getElementById('reel-som');
+    if (!v) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+    b.onclick = function () {
+      v.muted = !v.muted; if (!v.muted) v.play();
+      b.textContent = v.muted ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(!v.muted));
+    };
+  })();
+</script><nav class="lang-sw" aria-label="Idioma / Language"><a href="../index.html" lang="pt-BR" hreflang="pt-BR">PT</a><a href="index.html" lang="en" hreflang="en" aria-current="true">EN</a></nav></body>
+</html>
