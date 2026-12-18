@@ -179,3 +179,5 @@ T.update({
  'Biodiversidade & Bioeconomia': 'Biodiversity & Bioeconomy',
 })
 T['& inovação'] = '& innovation'
+T.update({'© 2026 Flávio Furtado': '© 2026 Flávio Furtado', 'Todos os direitos reservados': 'All rights reserved',
+          '© 2026 Flávio Furtado · Todos os direitos reservados': '© 2026 Flávio Furtado · All rights reserved'})
