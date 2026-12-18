@@ -11,7 +11,12 @@ CSS = ('<style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-ind
        'font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.55;padding:8px 7px 8px 10px;'
        'border:1px solid transparent;transition:opacity .2s}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.6)}'
        '.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}.lang-sw a:focus-visible{outline:1px solid #fff;outline-offset:2px}'
-       'header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}</style>')
+       'header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}'
+       # Celular: as grades de 12 colunas com espaçamento largo alargavam a página além da tela (menu e seletor cortados à direita).
+       # Fundo 3D (início e Ads) um pouco mais escuro, para não atrapalhar a leitura.
+       '#canvas-container{opacity:.8}'
+       '@media (max-width:767px){html{overflow-x:clip}.grid-cols-12{column-gap:0!important}'
+       '.grid-half,.grid-narrow,.grid-offset-left,.grid-offset-right{grid-column:1/-1}}</style>')
 TAG = re.compile(r'(?is)(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)')
 ATTR = re.compile(r'(\b(?:alt|aria-label|title|placeholder|content)=)(["\'])(.*?)\2', re.S)
 PATH = re.compile(r'(\b(?:src|href|poster)=)(["\'])(.*?)\2', re.S)
