@@ -6,9 +6,12 @@ sys.path.insert(0, str(Path(__file__).parent)); from traducao_en import T
 R = Path(sys.argv[1]); EN = R / 'en'; EN.mkdir(exist_ok=True)
 PAGES = "index videos awards games ads art caminito fg governo lealmoreira naturalle nos".split()
 SITE = 'https://flaviofurtado.com/'
-CSS = ('<style id="lang-css">.lang-sw{position:fixed;right:1.5rem;bottom:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;'
-       'font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.45;padding:17px 8px 17px 11px;'
-       'border:1px solid transparent}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.5)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}</style>')
+# Seletor discreto (outline) no canto superior direito, acima do menu; o menu da direita desce um pouco para abrir espaço.
+CSS = ('<style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;'
+       'font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.55;padding:8px 7px 8px 10px;'
+       'border:1px solid transparent;transition:opacity .2s}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.6)}'
+       '.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}.lang-sw a:focus-visible{outline:1px solid #fff;outline-offset:2px}'
+       'header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}</style>')
 TAG = re.compile(r'(?is)(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)')
 ATTR = re.compile(r'(\b(?:alt|aria-label|title|placeholder|content)=)(["\'])(.*?)\2', re.S)
 PATH = re.compile(r'(\b(?:src|href|poster)=)(["\'])(.*?)\2', re.S)

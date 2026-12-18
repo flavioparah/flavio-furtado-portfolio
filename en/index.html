@@ -42,6 +42,8 @@
     .tag { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.6em; opacity: 0.5; margin-bottom: 1.5rem; display: block; }
     
     .img-box { display: block; position: relative; width: 100%; height: 70vh; overflow: hidden; background: #111; margin: 3rem 0; clip-path: inset(0 100% 0 0); border-radius: 2px; }
+    .img-box.img-topo { height: auto; aspect-ratio: 4 / 3; } .img-box.img-topo img { object-position: 23% center; }
+    @media (min-width: 768px) { .img-box.img-topo { aspect-ratio: 1920 / 681; } }
     .img-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transform: scale(1.1); transition: transform 0.8s ease; }
 
     .side-nav { position: fixed; right: 2rem; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 0.8rem; mix-blend-mode: difference; }
@@ -81,7 +83,7 @@
       border-color: rgba(255,255,255,0.6);
       transform: translateY(-5px);
     }
-  </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/index.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/index.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/index.html"><style id="lang-css">.lang-sw{position:fixed;right:1.5rem;bottom:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.45;padding:17px 8px 17px 11px;border:1px solid transparent}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.5)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}</style></head>
+  </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/index.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/index.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/index.html"><style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.55;padding:8px 7px 8px 10px;border:1px solid transparent;transition:opacity .2s}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.6)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}.lang-sw a:focus-visible{outline:1px solid #fff;outline-offset:2px}header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}</style></head>
 <body>
 
   <div id="progress-bar"></div>
@@ -232,7 +234,7 @@
     </section>
 
     <section id="insights">
-      <span class="tag">Teses & Artigos</span>
+      <span class="tag">Theses & Articles</span>
       <div class="mask-h"><h2 class="giant-title serif-italic">insights</h2></div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
         <a href="../atmai.html" class="insight-card">
@@ -246,16 +248,16 @@
           <p class="text-xs opacity-50 leading-relaxed uppercase tracking-widest">Nature is in motion, so no principle is neutral. Every principle shapes human nature, for better or worse.</p>
         </a>
       </div>
-      <a href="../atmai.html" aria-label="Read AtmAI: Digital Dharma" class="img-box h-[30vh] mt-12">
-        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/conceito-a-gente-molda.jpg">
+      <a href="../atmai.html" aria-label="Read AtmAI: Digital Dharma" class="img-box img-topo h-[30vh] mt-12">
+        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/flavio-topo3.jpg" alt="Head silhouette with a chip circuit">
       </a>
     </section>
 
     <section id="about">
-      <span class="tag">11 Profile</span>
+      <span class="tag">Profile</span>
       <div class="grid grid-cols-12 gap-10">
         <div class="col-span-12 lg:col-span-7">
-          <div class="mask-v"><h2 class="text-6xl font-black mb-8">CREATIVE DIRECTION<br>& INOVAÇÃO</h2></div>
+          <div class="mask-v"><h2 class="text-6xl font-black mb-8">CREATIVE DIRECTION<br><span class="serif-italic">& innovation</span></h2></div>
           <div class="space-y-6 text-lg opacity-60 leading-relaxed font-light">
             <p>Creative entrepreneur trained at Miami Ad School São Paulo.</p>
           </div>

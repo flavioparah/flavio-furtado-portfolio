@@ -163,3 +163,19 @@ T.update({
 'Sala II: Cosmologia & Mitologia Védica': 'Room II: Cosmology & Vedic Mythology',
 })
 T['Vestibular & Campanhas de Alto Impacto']='Entrance Exams & High-Impact Campaigns'
+T['Silhueta de cabeça com circuito de chip'] = 'Head silhouette with a chip circuit'
+T.update({
+ 'Teses & Artigos': 'Theses & Articles',
+ '& INOVAÇÃO': '& INNOVATION',
+ '& honrarias': '& honors',
+ 'GIBI, JOGOS & CONCEPT ART': 'COMICS, GAMES & CONCEPT ART',
+ 'MEMÓRIA &': 'MEMORY &',
+ 'ANÚNCIO EDITORIAL // REVISTA & IMPRESSO': 'EDITORIAL AD // MAGAZINE & PRINT',
+ 'Case Study — Identidade & Arquitetura': 'Case Study — Identity & Architecture',
+ 'arte & concreto': 'art & concrete',
+ 'RESTAURAR & VIVER': 'RESTORE & LIVE',
+ 'PLAYGROUNDS & VIVÊNCIAS': 'PLAYGROUNDS & EXPERIENCES',
+ 'Sustentabilidade & Floresta': 'Sustainability & Forest',
+ 'Biodiversidade & Bioeconomia': 'Biodiversity & Bioeconomy',
+})
+T['& inovação'] = '& innovation'
