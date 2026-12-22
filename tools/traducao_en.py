@@ -188,3 +188,8 @@ T.update({
  'Louro: Official Selection, Brazil Panorama, BIG Festival 2023': 'Laurel: Official Selection, Brazil Panorama, BIG Festival 2023',
 })
 T['Ver todas as premiações'] = 'See all awards'
+T.update({
+ 'Louro: Finalist, Web Category, Game Jam Plus 2018': 'Laurel: Finalist, Web Category, Game Jam Plus 2018',
+ 'Louro: Finalist, Mobile Category, Game Jam Plus 2018': 'Laurel: Finalist, Mobile Category, Game Jam Plus 2018',
+ 'Louro: Finalist, Social Impact Category, Game Jam Plus 2018': 'Laurel: Finalist, Social Impact Category, Game Jam Plus 2018',
+})

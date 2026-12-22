@@ -125,9 +125,15 @@
         @media (max-width: 768px) {
             .game-card { height: 60vh; }
             .game-meta { flex-direction: column; gap: 0.5rem; }
+            .game-content .game-louros { max-width: 230px; }
         }
 
         .mask-v { clip-path: inset(100% 0 0 0); display: block; }
+
+        /* Louro do prêmio acima do título do jogo */
+        .game-louros { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; margin: 0 auto 1.25rem; max-width: 92vw; }
+        .game-louros .game-louro { margin: 0; width: clamp(80px, 9vw, 130px); }
+        .game-louro { display: block; margin: 0 auto 1.25rem; width: clamp(112px, 13vw, 180px); height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)); }
     </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/games.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/games.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/games.html"><style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.55;padding:8px 7px 8px 10px;border:1px solid transparent;transition:opacity .2s}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.6)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}.lang-sw a:focus-visible{outline:1px solid #fff;outline-offset:2px}header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}#canvas-container{opacity:.8}@media (max-width:767px){html{overflow-x:clip}.grid-cols-12{column-gap:0!important}.grid-half,.grid-narrow,.grid-offset-left,.grid-offset-right{grid-column:1/-1}}</style></head>
 <body>
 
@@ -167,6 +173,7 @@
                     <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/kurma-maior-irado.gif" class="game-image" alt="Kurmatron">
                 </div>
                 <div class="game-content">
+                    <img class="game-louro" src="../premios/louro-big-festival-2023.svg" alt="Laurel: Official Selection, Brazil Panorama, BIG Festival 2023" width="160" height="136">
                     <span class="game-number">02</span>
                     <h2 class="game-title">Kurmatron</h2>
                     <div class="game-meta">
@@ -182,6 +189,12 @@
                     <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/cena-fantasma-voltando.gif" class="game-image" alt="Ghostein">
                 </div>
                 <div class="game-content">
+                    <div class="game-louros">
+                        <img class="game-louro" src="../premios/louro-game-jam-plus-narrativa-2018.svg" alt="Laurel: Best Narrative, Game Jam Plus 2018" width="160" height="136">
+                        <img class="game-louro" src="../premios/louro-game-jam-plus-web-2018.svg" alt="Laurel: Finalist, Web Category, Game Jam Plus 2018" width="160" height="136">
+                        <img class="game-louro" src="../premios/louro-game-jam-plus-mobile-2018.svg" alt="Laurel: Finalist, Mobile Category, Game Jam Plus 2018" width="160" height="136">
+                        <img class="game-louro" src="../premios/louro-game-jam-plus-impacto-social-2018.svg" alt="Laurel: Finalist, Social Impact Category, Game Jam Plus 2018" width="160" height="136">
+                    </div>
                     <span class="game-number">03</span>
                     <h2 class="game-title">Ghostein</h2>
                     <div class="game-meta">
