@@ -193,3 +193,5 @@ T.update({
  'Louro: Finalist, Mobile Category, Game Jam Plus 2018': 'Laurel: Finalist, Mobile Category, Game Jam Plus 2018',
  'Louro: Finalist, Social Impact Category, Game Jam Plus 2018': 'Laurel: Finalist, Social Impact Category, Game Jam Plus 2018',
 })
+T.update({'Ghostein na Steam': 'Ghostein on Steam',
+          'Ghostein no Nintendo Switch, na SGC Short Games Collection 1': 'Ghostein on Nintendo Switch, in SGC Short Games Collection 1'})

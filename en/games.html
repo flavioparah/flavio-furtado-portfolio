@@ -126,9 +126,19 @@
             .game-card { height: 60vh; }
             .game-meta { flex-direction: column; gap: 0.5rem; }
             .game-content .game-louros { max-width: 230px; }
+            .game-card-wrap .game-lojas { position: static; margin: -2vh 0 6vh; }
+            .game-lojas .loja { padding: .7rem .9rem; letter-spacing: .2em; }
         }
 
         .mask-v { clip-path: inset(100% 0 0 0); display: block; }
+
+        /* Lojas (Steam, Nintendo Switch) sobre o card do jogo */
+        .game-card-wrap { position: relative; }
+        .game-lojas { position: absolute; left: 0; right: 0; bottom: calc(5vh + 9vh); z-index: 20; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 1rem; padding: 0 1rem; }
+        .loja { display: inline-flex; align-items: center; gap: .6rem; padding: .75rem 1.1rem; border: 1px solid rgba(255,255,255,.4); background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; text-decoration: none; font-size: 10px; font-weight: 900; letter-spacing: .3em; text-transform: uppercase; transition: background .3s ease, color .3s ease; }
+        .loja img { width: 20px; height: 20px; transition: filter .3s ease; }
+        .loja:hover, .loja:focus-visible { background: #fff; color: #000; }
+        .loja:hover img, .loja:focus-visible img { filter: invert(1); }
 
         /* Louro do prêmio acima do título do jogo */
         .game-louros { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; margin: 0 auto 1.25rem; max-width: 92vw; }
@@ -184,26 +194,32 @@
                 </div>
             </a>
 
-            <a href="https://www.ghostein.com/" target="_blank" class="game-card">
-                <div class="game-image-wrapper">
-                    <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/cena-fantasma-voltando.gif" class="game-image" alt="Ghostein">
-                </div>
-                <div class="game-content">
-                    <div class="game-louros">
-                        <img class="game-louro" src="../premios/louro-game-jam-plus-narrativa-2018.svg" alt="Laurel: Best Narrative, Game Jam Plus 2018" width="160" height="136">
-                        <img class="game-louro" src="../premios/louro-game-jam-plus-web-2018.svg" alt="Laurel: Finalist, Web Category, Game Jam Plus 2018" width="160" height="136">
-                        <img class="game-louro" src="../premios/louro-game-jam-plus-mobile-2018.svg" alt="Laurel: Finalist, Mobile Category, Game Jam Plus 2018" width="160" height="136">
-                        <img class="game-louro" src="../premios/louro-game-jam-plus-impacto-social-2018.svg" alt="Laurel: Finalist, Social Impact Category, Game Jam Plus 2018" width="160" height="136">
+            <div class="game-card-wrap">
+                <a href="https://www.ghostein.com/" target="_blank" class="game-card">
+                    <div class="game-image-wrapper">
+                        <img src="https://raw.githubusercontent.com/flavioparah/flavio-furtado-portfolio/main/cena-fantasma-voltando.gif" class="game-image" alt="Ghostein">
                     </div>
-                    <span class="game-number">03</span>
-                    <h2 class="game-title">Ghostein</h2>
-                    <div class="game-meta">
-                        <span>Stealth Game</span>
-                        <span>Best Narrative at Game Jam Plus</span>
-                        <span>2022</span>
+                    <div class="game-content">
+                        <div class="game-louros">
+                            <img class="game-louro" src="../premios/louro-game-jam-plus-narrativa-2018.svg" alt="Laurel: Best Narrative, Game Jam Plus 2018" width="160" height="136">
+                            <img class="game-louro" src="../premios/louro-game-jam-plus-web-2018.svg" alt="Laurel: Finalist, Web Category, Game Jam Plus 2018" width="160" height="136">
+                            <img class="game-louro" src="../premios/louro-game-jam-plus-mobile-2018.svg" alt="Laurel: Finalist, Mobile Category, Game Jam Plus 2018" width="160" height="136">
+                            <img class="game-louro" src="../premios/louro-game-jam-plus-impacto-social-2018.svg" alt="Laurel: Finalist, Social Impact Category, Game Jam Plus 2018" width="160" height="136">
+                        </div>
+                        <span class="game-number">03</span>
+                        <h2 class="game-title">Ghostein</h2>
+                        <div class="game-meta">
+                            <span>Stealth Game</span>
+                            <span>Best Narrative at Game Jam Plus</span>
+                            <span>2022</span>
+                        </div>
                     </div>
+                </a>
+                <div class="game-lojas">
+                    <a class="loja" href="https://store.steampowered.com/app/2869990/Ghostein/" target="_blank" rel="noopener" aria-label="Ghostein on Steam"><img src="../lojas/steam.svg" alt="" width="20" height="20"><span>Steam</span></a>
+                    <a class="loja" href="https://www.nintendo.com/us/store/products/sgc-short-games-collection-1-switch/" target="_blank" rel="noopener" aria-label="Ghostein on Nintendo Switch, in SGC Short Games Collection 1"><img src="../lojas/nintendo-switch.svg" alt="" width="20" height="20"><span>Nintendo Switch</span></a>
                 </div>
-            </a>
+            </div>
 
             <a href="https://gamedeoferta.flaviofurtado.com/" target="_blank" class="game-card">
                 <div class="game-image-wrapper">
