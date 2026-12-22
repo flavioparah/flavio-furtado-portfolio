@@ -60,3 +60,7 @@ for pg in PAGES:
     s = re.sub(r'<html([^>]*)\blang="[^"]*"', r'<html\1lang="en"', s, count=1)
     (EN / f'{pg}.html').write_text(s, encoding='utf8')
 print('sem tradução:', sorted(falta))
+
+# favicon, ícones e cartões de compartilhamento em todas as páginas (PT e EN)
+import identidade
+identidade.aplicar(R)
