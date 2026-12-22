@@ -181,3 +181,9 @@ T.update({
 T['& inovação'] = '& innovation'
 T.update({'© 2026 Flávio Furtado': '© 2026 Flávio Furtado', 'Todos os direitos reservados': 'All rights reserved',
           '© 2026 Flávio Furtado · Todos os direitos reservados': '© 2026 Flávio Furtado · All rights reserved'})
+T.update({
+ 'Louro: Runner-up, Startup of the Year, HackerNoon 2024': 'Laurel: Runner-up, Startup of the Year, HackerNoon 2024',
+ 'Louro: Best Narrative, Game Jam Plus 2018': 'Laurel: Best Narrative, Game Jam Plus 2018',
+ 'Louro: Best Game in Southeastern Brazil, Game Jam Plus 2022': 'Laurel: Best Game in Southeastern Brazil, Game Jam Plus 2022',
+ 'Louro: Official Selection, Brazil Panorama, BIG Festival 2023': 'Laurel: Official Selection, Brazil Panorama, BIG Festival 2023',
+})

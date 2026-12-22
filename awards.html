@@ -28,7 +28,8 @@
 
         .award-row {
             display: grid;
-            grid-template-cols: 1fr 2fr 1fr;
+            grid-template-columns: 1fr auto;
+            column-gap: 2rem; row-gap: .9rem;
             padding: 3rem 0;
             border-bottom: 1px solid rgba(255,255,255,0.1);
             align-items: center;
@@ -39,7 +40,10 @@
 
         .award-year { font-size: 0.8rem; opacity: 0.3; font-weight: 900; letter-spacing: 0.2em; }
         .award-title { font-size: clamp(1.5rem, 4vw, 3rem); font-weight: 900; text-transform: uppercase; line-height: 1; }
-        .award-category { font-size: 0.7rem; text-transform: uppercase; opacity: 0.5; letter-spacing: 0.3em; text-align: right; }
+        .award-category { font-size: 0.7rem; text-transform: uppercase; opacity: 0.5; letter-spacing: 0.3em; }
+        .award-row > div { grid-column: 1; }
+        .award-louro { grid-column: 2; grid-row: 1 / span 3; width: clamp(88px, 14vw, 170px); height: auto; opacity: .9; transition: opacity .4s ease, transform .4s ease; }
+        .award-row:hover .award-louro { opacity: 1; transform: scale(1.04); }
 
         .back-btn {
             position: fixed; top: 2rem; left: 2rem; z-index: 100;
@@ -71,6 +75,7 @@
                 <div class="award-year">2024</div>
                 <div class="award-title">HackerNoon Startup of the Year 2025</div>
                 <div class="award-category">2º Lugar — Games</div>
+                <img class="award-louro" src="premios/louro-hackernoon-2024.svg" alt="Louro: Runner-up, Startup of the Year, HackerNoon 2024" loading="lazy" width="160" height="136">
             </div>
 
             <!-- Item 02 -->
@@ -78,12 +83,15 @@
                 <div class="award-year">2019</div>
                 <div class="award-title">Game Jam Plus World</div>
                 <div class="award-category">Best Narrative Award - Ghostein Game</div>
+                <img class="award-louro" src="premios/louro-game-jam-plus-narrativa-2018.svg" alt="Louro: Best Narrative, Game Jam Plus 2018" loading="lazy" width="160" height="136">
             </div>
 
             <!-- Item 03 -->
-            <div class="award-year">2022</div>
+            <div class="award-row">
+                <div class="award-year">2022</div>
                 <div class="award-title">Game Jam Plus World</div>
                 <div class="award-category">Melhor Game do Sudeste do Brazil</div>
+                <img class="award-louro" src="premios/louro-game-jam-plus-sudeste-2022.svg" alt="Louro: Best Game in Southeastern Brazil, Game Jam Plus 2022" loading="lazy" width="160" height="136">
             </div>
 
             <!-- Item 04 -->
@@ -91,6 +99,7 @@
                 <div class="award-year">2021</div>
                 <div class="award-title">Official Selection Panorama Brazil</div>
                 <div class="award-category">BIG Festival (2023), Kurmatron Game</div>
+                <img class="award-louro" src="premios/louro-big-festival-2023.svg" alt="Louro: Official Selection, Brazil Panorama, BIG Festival 2023" loading="lazy" width="160" height="136">
             </div>
 
             <!-- Item 05 -->
