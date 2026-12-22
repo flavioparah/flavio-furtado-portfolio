@@ -187,3 +187,4 @@ T.update({
  'Louro: Best Game in Southeastern Brazil, Game Jam Plus 2022': 'Laurel: Best Game in Southeastern Brazil, Game Jam Plus 2022',
  'Louro: Official Selection, Brazil Panorama, BIG Festival 2023': 'Laurel: Official Selection, Brazil Panorama, BIG Festival 2023',
 })
+T['Ver todas as premiações'] = 'See all awards'
