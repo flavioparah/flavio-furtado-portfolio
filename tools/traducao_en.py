@@ -195,3 +195,9 @@ T.update({
 })
 T.update({'Ghostein na Steam': 'Ghostein on Steam',
           'Ghostein no Nintendo Switch, na SGC Short Games Collection 1': 'Ghostein on Nintendo Switch, in SGC Short Games Collection 1'})
+T.update({
+ 'Escorpião no horóscopo, Libra no céu': 'Scorpio in the horoscope, Libra in the sky',
+ 'Assistir: Escorpião no horóscopo, Libra no céu': 'Watch: Scorpio in the horoscope, Libra in the sky',
+ 'Quem nasceu em 8 de novembro lê o horóscopo de Escorpião, mas naquele dia o Sol estava entre as estrelas de Libra. O filme mostra a diferença entre o signo de convenção e o céu de verdade no dia em que você nasceu.':
+   'Someone born on November 8 reads the Scorpio horoscope, but that day the Sun was among the stars of Libra. The film shows the gap between the conventional sign and the real sky on the day you were born.',
+})
