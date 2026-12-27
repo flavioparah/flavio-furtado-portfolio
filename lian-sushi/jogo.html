@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#062825"><title>Koi Trio · Lián Sushi Bar</title>
+<link rel="preload" as="font" href="jersey.ttf" crossorigin>
+<link rel="stylesheet" href="game.css?v=11"></head>
+<body data-state="start">
+<canvas id="pond" aria-label="Lago de carpas"></canvas>
+<div id="shade"></div>
+<svg class="shore" width="100%" height="100%" aria-hidden="true"><defs>
+<pattern id="sea" width="68" height="34" patternUnits="userSpaceOnUse">
+<g id="tide" fill="#062827" stroke="#eabb72" stroke-width=".85"><path d="M-33 0a33 33 0 0 1 66 0"/><path d="M-28 0a28 28 0 0 1 56 0"/><path d="M-23 0a23 23 0 0 1 46 0"/><path d="M-18 0a18 18 0 0 1 36 0"/><path d="M-13 0a13 13 0 0 1 26 0"/><path d="M-8 0a8 8 0 0 1 16 0"/><path d="M-3 0a3 3 0 0 1 6 0"/></g>
+<use href="#tide" x="68" y="0"/><use href="#tide" x="34" y="17"/><use href="#tide" x="0" y="34"/><use href="#tide" x="68" y="34"/><use href="#tide" x="34" y="51"/>
+</pattern></defs><rect width="100%" height="100%" fill="url(#sea)"/></svg>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header>
+<div id="best"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="24" cy="24" r="22"/><path transform="rotate(0 24 24)" d="M24 19Q10 9 22 6L24 10L26 6Q38 9 24 19Z" fill="currentColor"/><path transform="rotate(72 24 24)" d="M24 19Q10 9 22 6L24 10L26 6Q38 9 24 19Z" fill="currentColor"/><path transform="rotate(144 24 24)" d="M24 19Q10 9 22 6L24 10L26 6Q38 9 24 19Z" fill="currentColor"/><path transform="rotate(216 24 24)" d="M24 19Q10 9 22 6L24 10L26 6Q38 9 24 19Z" fill="currentColor"/><path transform="rotate(288 24 24)" d="M24 19Q10 9 22 6L24 10L26 6Q38 9 24 19Z" fill="currentColor"/><circle cx="24" cy="24" r="3"/></svg><div>Recorde<strong id="record">0</strong></div></div>
+<div id="score">Pontos<strong id="points">0</strong></div>
+<div class="actions">
+<button id="audio" aria-label="Desativar som" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path id="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="pause" aria-label="Pausar jogo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+</div>
+</header>
+<main>
+<section id="intro">
+<h1 aria-label="Koi Trio"><canvas aria-hidden="true" width="148" height="70" id="logo"></canvas></h1>
+<p>Faça as ondas se tocarem para unir<br><b>3 carpas da mesma cor.</b></p>
+<button class="primary" id="start">Jogar</button>
+<button class="minor" id="help">Como jogar</button>
+</section>
+<section hidden id="panel"><div id="finale">Fim de jogo</div><h2></h2><div id="instructions">
+<p>Toque na água à frente das carpas. Você pode manter <b>3 ondas</b> por vez.</p>
+<p>O rastro só passa por dentro das ondas. Cubra três carpas da mesma cor com uma onda ou com ondas que se tocam, antes que elas escapem.</p>
+<p>Carpas novas só respondem a novos toques.</p>
+<p>O trio vale <b>100 pontos</b>. Cada carpa extra na mesma combinação vale mais <b>50</b>.</p>
+<p>Ao chegar a <b>15 carpas</b>, você tem 4 segundos para abrir espaço.</p></div>
+<div id="newbest" hidden>Novo recorde!</div><div id="stats" hidden></div><p id="result"></p><button class="primary" id="resume">Continuar</button>
+<button class="minor" id="home">Voltar ao início</button></section>
+</main><a id="exit" href="./">← Voltar ao Lián</a>
+<div id="warning" role="status" hidden></div>
+<footer hidden><div id="status"><div id="level"></div><div id="charges"></div></div><div id="capacity"><div>Lago <span id="count"></span></div><div id="meter"></div></div></footer>
+<script type="module" src="game.js?v=12"></script>
+</body></html>

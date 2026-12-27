@@ -4,7 +4,7 @@ import re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent)); from traducao_en import T
 R = Path(sys.argv[1]); EN = R / 'en'; EN.mkdir(exist_ok=True)
-PAGES = "index videos awards games ads art caminito fg governo lealmoreira naturalle nos".split()
+PAGES = "index videos sites awards games ads art caminito fg governo lealmoreira naturalle nos".split()
 SITE = 'https://flaviofurtado.com/'
 # Seletor discreto (outline) no canto superior direito, acima do menu; o menu da direita desce um pouco para abrir espaço.
 CSS = ('<style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;'

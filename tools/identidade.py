@@ -11,6 +11,8 @@ DESC = {
  'index': ('Flávio Furtado — direção criativa, vídeo com IA, games e startups. Eu crio valor e percepção.',
            'Flávio Furtado — creative direction, AI video, games and startups. I create value and perception.'),
  'videos': ('Filmes curtos criados e editados com IA por Flávio Furtado.', 'Short films created and edited with AI by Flávio Furtado.'),
+ 'sites': ('Sites criados por Flávio Furtado, com direção de arte, interação e identidade própria: I.A.S., AtmAI, Lián e Lián Sushi Bar.',
+           'Websites created by Flávio Furtado, with art direction, interaction and their own identity: I.A.S., AtmAI, Lián and Lián Sushi Bar.'),
  'awards': ('Prêmios e seleções de Flávio Furtado: HackerNoon, BIG Festival, Game Jam Plus e mais.',
             'Awards and selections of Flávio Furtado: HackerNoon, BIG Festival, Game Jam Plus and more.'),
  'games': ('Jogos criados por Flávio Furtado, como Kurmatron e Ghostein.', 'Games created by Flávio Furtado, such as Kurmatron and Ghostein.'),

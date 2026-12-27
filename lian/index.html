@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lián — Cozinha chinesa</title>
+<link rel="preload" as="image" href="lake.webp"><link rel="preload" as="image" href="koi.webp">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="lake"></div><canvas aria-hidden="true"></canvas>
+<header>
+<a href="#topo" class="brand" aria-label="Lián, início"><span lang="zh" aria-hidden="true">莲</span>Lián</a>
+<nav><a href="#casa">A casa</a><a href="#cardapio">Cardápio</a><a href="#visita">Horários</a></nav>
+<button class="book">Reservar mesa</button><button id="toggle" aria-label="Menu" aria-expanded="false"><b></b><b></b></button>
+</header>
+<main>
+<section id="topo"><div class="title"><h1>Lián<span lang="zh">莲</span></h1><p>Cozinha chinesa</p></div>
+<a class="scroll" href="#casa">Descubra a casa<svg width="14" height="42" fill="none" stroke="currentColor"><path d="M7 0V40M1 33L7 40L13 33"/></svg></a></section>
+<section id="casa"><div class="story"><small>01 &nbsp; / &nbsp; A casa</small>
+<h2>À mesa,<br><em>o tempo para.</em></h2>
+<p>Lián significa lótus. Na nossa mesa, os cestos de bambu chegam primeiro. Depois vêm as massas abertas à mão, o pato de pele crocante e, por fim, uma segunda infusão de chá.</p>
+<a class="line" href="#cardapio">Conheça o cardápio ↓</a></div></section>
+<section id="cardapio"><div class="menu">
+<small>02 &nbsp; / &nbsp; Cardápio</small><h2>À la <em>carte</em></h2>
+<div role="group" aria-label="Categorias" id="tabs"></div>
+<div id="dishes" aria-live="polite"></div>
+</div><div id="dish" aria-hidden="true"></div></section>
+<section id="visita"><div class="visit"><small>03 &nbsp; / &nbsp; Horários</small>
+<h2>Uma mesa<br><em>à sua espera.</em></h2>
+<p>Terça a domingo<br>12h às 15h &nbsp; · &nbsp; 19h às 23h</p>
+<button class="book">Reservar mesa</button>
+</div><footer>Lián &nbsp; · &nbsp; Restaurante fictício <a href="#topo">Voltar ao início ↑</a></footer></section>
+</main>
+<button id="sound" aria-label="Som ambiente" aria-pressed="false"><svg viewBox="0 0 26 24" width="25" stroke="currentColor" stroke-width="1.4"><path d="M1 10v4m4-8v12M9 2v20m4-15v10m4-13v16m4-12v8m4-6v4"/></svg><span>Ativar som</span></button>
+<dialog><button id="close" aria-label="Fechar">×</button>
+<small>Lián &nbsp; / &nbsp; Reservas</small>
+<h2>Reserve <em>sua mesa</em></h2>
+<form><label>Data<input id="date" type="date" required></label>
+<label>Horário<select id="hour" required></select></label>
+<label>Pessoas<select id="people"></select></label>
+<p>Esta é uma demonstração. Nenhuma reserva será enviada.</p>
+<button class="book" type="submit">Simular reserva</button></form>
+<div id="summary" hidden><p></p><button class="line">Alterar seleção</button></div>
+</dialog>
+<script src="ui.js"></script><script src="swimmer.js"></script><script src="scales.js"></script><script src="water.js"></script>
+</body></html>

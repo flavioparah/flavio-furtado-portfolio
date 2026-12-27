@@ -201,3 +201,38 @@ T.update({
  'Quem nasceu em 8 de novembro lê o horóscopo de Escorpião, mas naquele dia o Sol estava entre as estrelas de Libra. O filme mostra a diferença entre o signo de convenção e o céu de verdade no dia em que você nasceu.':
    'Someone born on November 8 reads the Scorpio horoscope, but that day the Sun was among the stars of Libra. The film shows the gap between the conventional sign and the real sky on the day you were born.',
 })
+T.update({
+ 'Sites — Flavio Furtado': 'Websites — Flavio Furtado',
+ 'SITES': 'SITES',
+ '& design': '& design',
+ 'Design & Código:': 'Design & Code:',
+ 'Ver os sites': 'See the websites',
+ 'Páginas iniciais de três sites: I.A.S., Lián e Lián Sushi Bar': 'Home pages of three websites: I.A.S., Lián and Lián Sushi Bar',
+ 'Sites com direção de arte, interação e identidade própria, do conceito ao código.': 'Websites with art direction, interaction and their own identity, from concept to code.',
+ 'Site institucional · Identidade visual': 'Institutional website · Visual identity',
+ 'Site do Instituto de Astrologia Sideral, que dirijo com mais dois astrólogos. Consultorias, formação e lista de espera, com selo próprio e uma linguagem de manuscrito védico em azul-noite e ouro.':
+   'Website of the Institute of Sidereal Astrology, which I run with two other astrologers. Consultations, a course and a waitlist, with its own seal and the language of a Vedic manuscript in midnight blue and gold.',
+ 'Projeto conceitual · Restaurante': 'Concept project · Restaurant',
+ 'Uma cozinha chinesa em pintura de tinta viva: a carpa nada pela página, a água responde ao mouse e o som ambiente pode ser ligado. Cardápio, horários e reserva de mesa simulada.':
+   'A Chinese kitchen as a living ink painting: the koi swims across the page, the water responds to the mouse and ambient sound can be turned on. Menu, opening hours and a simulated table booking.',
+ 'Projeto conceitual · Restaurante e jogo': 'Concept project · Restaurant and game',
+ 'O mesmo restaurante em pixel art: um lago com carpas e flores de lótus, cardápio e reservas, e o Koi Trio, um jogo de unir três carpas da mesma cor que dá para jogar no próprio site.':
+   'The same restaurant in pixel art: a pond with koi and lotus flowers, menu and bookings, and Koi Trio, a game of matching three koi of the same color that you can play right on the site.',
+ 'Visitar site': 'Visit site',
+ 'Jogar Koi Trio': 'Play Koi Trio',
+ 'Abrir o site I.A.S.': 'Open the I.A.S. website',
+ 'Abrir o site Lián': 'Open the Lián website',
+ 'Abrir o site Lián Sushi Bar': 'Open the Lián Sushi Bar website',
+ 'Página inicial do site do I.A.S.': 'Home page of the I.A.S. website',
+ 'Página inicial do site conceitual Lián, cozinha chinesa': 'Home page of the Lián concept website, Chinese kitchen',
+ 'Página inicial do site conceitual Lián Sushi Bar': 'Home page of the Lián Sushi Bar concept website',
+})
+T['Design &amp; Código:'] = 'Design &amp; Code:'
+T.update({
+ 'Startup · Experiência interativa': 'Startup · Interactive experience',
+ 'Infra de IA com a alma do seu negócio. O site é a experiência do Dharma Digital em três atos (o Verbo, o Sopro de Vida e a Manifestação), com um fio de luz que acompanha a rolagem e interações a cada página, até os cases de assistentes criados com a AtmAI.':
+   "AI infrastructure with your business's soul. The site is the Digital Dharma experience in three acts (the Word, the Breath of Life and the Manifestation), with a thread of light that follows the scroll and interactions on every page, leading to the cases of assistants created with AtmAI.",
+ 'Abrir o site AtmAI': 'Open the AtmAI website',
+ 'Página inicial do site AtmAI': 'Home page of the AtmAI website',
+})
+T['Páginas iniciais de sites: I.A.S., AtmAI, Lián e Lián Sushi Bar'] = 'Home pages of websites: I.A.S., AtmAI, Lián and Lián Sushi Bar'

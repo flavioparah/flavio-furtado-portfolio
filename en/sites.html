@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Websites — Flavio Furtado</title>
+  <!-- identidade:inicio -->
+  <meta name="description" content="Websites created by Flávio Furtado, with art direction, interaction and their own identity: I.A.S., AtmAI, Lián and Lián Sushi Bar.">
+  <link rel="canonical" href="https://flaviofurtado.com/en/sites.html">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="Flávio Furtado">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Websites — Flavio Furtado">
+  <meta property="og:description" content="Websites created by Flávio Furtado, with art direction, interaction and their own identity: I.A.S., AtmAI, Lián and Lián Sushi Bar.">
+  <meta property="og:url" content="https://flaviofurtado.com/en/sites.html">
+  <meta property="og:image" content="https://flaviofurtado.com/og-image-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flávio Furtado — I create value &amp; perception">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Websites — Flavio Furtado">
+  <meta name="twitter:description" content="Websites created by Flávio Furtado, with art direction, interaction and their own identity: I.A.S., AtmAI, Lián and Lián Sushi Bar.">
+  <meta name="twitter:image" content="https://flaviofurtado.com/og-image-en.jpg">
+  <meta name="twitter:image:alt" content="Flávio Furtado — I create value &amp; perception">
+  <!-- identidade:fim -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;900&family=Playfair+Display:ital,wght@1,300&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;min-width:0}
+    body{background:#030303;color:#fff;font:300 17px/1.6 'Inter',sans-serif;margin:0;overflow-x:hidden}
+    a{color:inherit}a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+    img{display:block;width:100%}
+    #canvas-webgl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    #cursor,#cursor-follower{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;display:none}
+    #cursor{width:8px;height:8px;background:#fff}
+    #cursor-follower{width:40px;height:40px;border:1px solid #fff}
+    @media(hover:hover) and (pointer:fine){.js,.js a{cursor:none}.js #cursor,.js #cursor-follower{display:block}}
+    .back-btn{position:fixed;top:2rem;left:2rem;z-index:100;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4em;text-decoration:none;background:#030303;border:1px solid rgba(255,255,255,.3);padding:.8rem 1.5rem;transition:.3s}
+    .back-btn:hover{background:#fff;color:#000}
+    main{padding:20vh 5vw 10vh;max-width:1500px;margin:auto}
+    h1{font-size:clamp(3rem,12vw,10rem);font-weight:900;line-height:.85;letter-spacing:-.06em;margin:0}
+    h1 em{display:block;font-family:'Playfair Display',serif;font-weight:300}
+    header p{max-width:36em;margin:2.5rem 0 0;opacity:.75}
+    article{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:5vw;align-items:center;padding:12vh 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    article:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+    article:nth-of-type(even) .telas{order:2}
+    .telas{position:relative;padding:0 8% 10% 0;display:block;text-decoration:none}
+    .navegador{background:#111;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+    .barra{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#1a1a1a;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px}
+    .barra i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22)}
+    .barra span{margin-left:10px;opacity:.5;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .telas img{height:auto}
+    .navegador img{aspect-ratio:16/10;object-fit:cover;object-position:top}
+    .celular{position:absolute;right:0;bottom:0;width:24%;border:5px solid #1c1c1c;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14)}
+    .celular img{aspect-ratio:9/19.5;object-fit:cover;object-position:top}
+    .telas:hover .navegador img,.telas:hover .celular img{transform:scale(1.02)}
+    .navegador img,.celular img{transition:transform .6s ease}
+    .num{font-size:12px;font-weight:900;letter-spacing:.4em;opacity:.5}
+    .tipo{font-size:11px;font-weight:900;letter-spacing:.3em;text-transform:uppercase;opacity:.6}
+    .botoes{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.4rem}
+    .botao{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.35em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.4);padding:1rem 1.5rem;transition:.3s}
+    .botao:hover,.botao:focus-visible{background:#fff;color:#000}
+    section{padding-top:14vh}
+    .grupo h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:300;font-size:clamp(2.2rem,5vw,4.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
+    .grupo p{margin:0;max-width:36em;opacity:.75}
+    .info{display:grid;gap:1.4rem;justify-items:start}
+    h3{font-size:clamp(2rem,4.2vw,4rem);font-weight:900;line-height:.98;letter-spacing:-.045em;text-transform:uppercase;margin:0;text-wrap:balance}
+    .info p{margin:0;max-width:34em;opacity:.8}
+    small{font-size:14px;opacity:.65}
+    .ig{font-size:15px;line-height:44px}
+    .quadros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:480px;margin-top:.6rem}
+    .quadros img{aspect-ratio:9/16;object-fit:cover}
+    footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem;padding-top:8vh;font-size:14px}
+    footer span{opacity:.6}
+    @media(max-width:800px){article,article:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:2.2rem;padding:9vh 0}article:nth-of-type(even) .telas{order:0}.celular{border-width:4px;border-radius:16px}.back-btn{top:1rem;left:5vw}main{padding-top:16vh}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}#canvas-webgl{display:none}}
+  </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/sites.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/sites.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/sites.html"><style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.55;padding:8px 7px 8px 10px;border:1px solid transparent;transition:opacity .2s}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.6)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}.lang-sw a:focus-visible{outline:1px solid #fff;outline-offset:2px}header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}#canvas-container{opacity:.8}@media (max-width:767px){html{overflow-x:clip}.grid-cols-12{column-gap:0!important}.grid-half,.grid-narrow,.grid-offset-left,.grid-offset-right{grid-column:1/-1}}</style></head>
+<body>
+  <canvas id="canvas-webgl"></canvas>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <a href="index.html#sites" class="back-btn">Back</a>
+  <main>
+    <header>
+      <h1>SITES <em>&amp; design</em></h1>
+      <p>Websites with art direction, interaction and their own identity, from concept to code.</p>
+    </header>
+
+    <section id="lista">
+      <article>
+        <a class="telas" href="https://institutoias.com/" target="_blank" rel="noopener" aria-label="Open the I.A.S. website">
+          <div class="navegador"><div class="barra"><i></i><i></i><i></i><span>institutoias.com</span></div><img src="../sites/ias-pc.jpg" alt="Home page of the I.A.S. website" loading="lazy" width="1440" height="900"></div>
+          <div class="celular"><img src="../sites/ias-cel.jpg" alt="" loading="lazy" width="600" height="1300"></div>
+        </a>
+        <div class="info">
+          <span class="num">01</span>
+          <h3>I.A.S.</h3>
+          <span class="tipo">Institutional website · Visual identity</span>
+          <p>Website of the Institute of Sidereal Astrology, which I run with two other astrologers. Consultations, a course and a waitlist, with its own seal and the language of a Vedic manuscript in midnight blue and gold.</p>
+          <div class="botoes"><a class="botao" href="https://institutoias.com/" target="_blank" rel="noopener">Visit site</a></div>
+        </div>
+      </article>
+      <article>
+        <a class="telas" href="https://atmai.me/" target="_blank" rel="noopener" aria-label="Open the AtmAI website">
+          <div class="navegador"><div class="barra"><i></i><i></i><i></i><span>atmai.me</span></div><img src="../sites/atmai-pc.jpg" alt="Home page of the AtmAI website" loading="lazy" width="1440" height="900"></div>
+          <div class="celular"><img src="../sites/atmai-cel.jpg" alt="" loading="lazy" width="600" height="1300"></div>
+        </a>
+        <div class="info">
+          <span class="num">02</span>
+          <h3>AtmAI</h3>
+          <span class="tipo">Startup · Interactive experience</span>
+          <p>AI infrastructure with your business's soul. The site is the Digital Dharma experience in three acts (the Word, the Breath of Life and the Manifestation), with a thread of light that follows the scroll and interactions on every page, leading to the cases of assistants created with AtmAI.</p>
+          <div class="botoes"><a class="botao" href="https://atmai.me/" target="_blank" rel="noopener">Visit site</a></div>
+        </div>
+      </article>
+      <article>
+        <a class="telas" href="../lian/" target="_blank" rel="noopener" aria-label="Open the Lián website">
+          <div class="navegador"><div class="barra"><i></i><i></i><i></i><span>flaviofurtado.com/lian</span></div><img src="../sites/lian-pc.jpg" alt="Home page of the Lián concept website, Chinese kitchen" loading="lazy" width="1440" height="900"></div>
+          <div class="celular"><img src="../sites/lian-cel.jpg" alt="" loading="lazy" width="600" height="1300"></div>
+        </a>
+        <div class="info">
+          <span class="num">03</span>
+          <h3>Lián</h3>
+          <span class="tipo">Concept project · Restaurant</span>
+          <p>A Chinese kitchen as a living ink painting: the koi swims across the page, the water responds to the mouse and ambient sound can be turned on. Menu, opening hours and a simulated table booking.</p>
+          <div class="botoes"><a class="botao" href="../lian/" target="_blank" rel="noopener">Visit site</a></div>
+        </div>
+      </article>
+      <article>
+        <a class="telas" href="../lian-sushi/" target="_blank" rel="noopener" aria-label="Open the Lián Sushi Bar website">
+          <div class="navegador"><div class="barra"><i></i><i></i><i></i><span>flaviofurtado.com/lian-sushi</span></div><img src="../sites/lian-sushi-pc.jpg" alt="Home page of the Lián Sushi Bar concept website" loading="lazy" width="1440" height="900"></div>
+          <div class="celular"><img src="../sites/lian-sushi-cel.jpg" alt="" loading="lazy" width="600" height="1300"></div>
+        </a>
+        <div class="info">
+          <span class="num">04</span>
+          <h3>Lián Sushi Bar</h3>
+          <span class="tipo">Concept project · Restaurant and game</span>
+          <p>The same restaurant in pixel art: a pond with koi and lotus flowers, menu and bookings, and Koi Trio, a game of matching three koi of the same color that you can play right on the site.</p>
+          <div class="botoes"><a class="botao" href="../lian-sushi/" target="_blank" rel="noopener">Visit site</a><a class="botao" href="../lian-sushi/jogo.html" target="_blank" rel="noopener">Play Koi Trio</a></div>
+        </div>
+      </article>
+    </section>
+
+    <footer><span>© 2026 Flávio Furtado · All rights reserved</span><a href="https://www.instagram.com/flavioparah/" target="_blank" rel="noopener">@flavioparah</a></footer>
+  </main>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.body.classList.add('js');
+        // --- THREE.JS ---
+        var scene, camera, renderer, particles, cubes = [];
+        var scrollSpeed = 0;
+        var mouseX = 0, mouseY = 0;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-webgl'), antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 15;
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particles = new THREE.Points(particlesGeometry, new THREE.PointsMaterial({ size: 0.005, color: 0xffffff, transparent: true, opacity: 0.5 }));
+            scene.add(particles);
+
+            const cubeGeom = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+            const cubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.05 });
+            for(let i = 0; i < 15; i++) {
+                const cube = new THREE.Mesh(cubeGeom, cubeMat);
+                cube.position.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+                scene.add(cube);
+                cubes.push(cube);
+            }
+            animateThree();
+        }
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            particles.rotation.y += 0.001 + (scrollSpeed * 0.05);
+            cubes.forEach(cube => {
+                cube.rotation.x += 0.005; cube.rotation.y += 0.005; cube.position.z += 0.005 + (scrollSpeed * 0.1);
+                if(cube.position.z > 5) cube.position.z = -5;
+            });
+            camera.position.x += (mouseX * 0.2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+
+        // --- LENIS SCROLL ---
+        var lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+        lenis.on('scroll', (e) => { scrollSpeed = Math.abs(e.velocity) * 0.01; });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- GSAP ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.15 });
+        });
+
+
+        // Revela cada site na rolagem
+        gsap.utils.toArray('.navegador').forEach(p => gsap.from(p, { clipPath: 'inset(100% 0 0 0)', duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: p, start: 'top 85%' } }));
+        gsap.utils.toArray('.celular').forEach(p => gsap.from(p, { y: 60, opacity: 0, duration: 1.1, delay: .25, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 95%' } }));
+        initThree();
+        window.addEventListener('mousemove', (e) => { mouseX = (e.clientX / innerWidth) * 2 - 1; mouseY = (e.clientY / innerHeight) * 2 - 1; });
+        window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    }
+  </script><nav class="lang-sw" aria-label="Idioma / Language"><a href="../sites.html" lang="pt-BR" hreflang="pt-BR">PT</a><a href="sites.html" lang="en" hreflang="en" aria-current="true">EN</a></nav></body>
+</html>
