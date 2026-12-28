@@ -236,3 +236,16 @@ T.update({
  'Página inicial do site AtmAI': 'Home page of the AtmAI website',
 })
 T['Páginas iniciais de sites: I.A.S., AtmAI, Lián e Lián Sushi Bar'] = 'Home pages of websites: I.A.S., AtmAI, Lián and Lián Sushi Bar'
+T.update({
+ 'Arte em código': 'Art in code',
+ 'Código que vira imagem: em cada filme, um script desenha a obra caractere por caractere, ao vivo na tela.': 'Code that becomes image: in each film, a script draws the work character by character, live on screen.',
+ 'Atelier': 'Atelier', 'Assistir: Atelier': 'Watch: Atelier',
+ 'Três obras-primas reconstruídas em código, letra por letra: A Moça com Brinco de Pérola, de Vermeer, A Noite Estrelada, de Van Gogh, e a Mona Lisa, de Da Vinci.':
+   "Three masterpieces rebuilt in code, character by character: Vermeer's Girl with a Pearl Earring, Van Gogh's The Starry Night and Da Vinci's Mona Lisa.",
+ 'Órbita': 'Orbit', 'Assistir: Órbita': 'Watch: Orbit',
+ 'Um buraco negro nasce de poucas linhas de código: o anel de luz se forma, o disco de gás se curva em volta do horizonte e a câmera mergulha na órbita.':
+   'A black hole born from a few lines of code: the ring of light forms, the gas disk bends around the horizon and the camera dives into orbit.',
+ 'It’s not about winning': 'It’s not about winning', 'Assistir: It’s not about winning': 'Watch: It’s not about winning',
+ 'Um homem diante de uma fila de tanques, refeito em ASCII. Na tela, um controle de videogame que não leva a lugar nenhum: a questão nunca foi vencer.':
+   'A man facing a line of tanks, remade in ASCII. On screen, a game controller that leads nowhere: it was never about winning.',
+})
