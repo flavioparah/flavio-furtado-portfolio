@@ -92,6 +92,12 @@
     }
     .section-link:hover { background: white; color: black; padding-left: 3.5rem; }
 
+    /* Link discreto de WhatsApp (número e mensagens em whatsapp.js) */
+    .wa-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.75rem; font-size: 14px; font-weight: 300; line-height: 1.5; opacity: 0.7; transition: opacity 0.3s ease; }
+    .wa-link:hover, .wa-link:focus-visible { opacity: 1; }
+    .wa-menu { padding: 0 0 20px 20px; margin: 0 0 -20px -20px; }
+    .wa-link:focus-visible, .wa-menu:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+
     #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: #fff; width: 0%; z-index: 1000; }
 
     .insight-card {
@@ -137,6 +143,7 @@
       <a href="#games" class="hover:opacity-100">Projetos</a>
       <a href="#insights" class="hover:opacity-100">Insights</a>
       <a href="#about" class="hover:opacity-100">Perfil</a>
+      <a href="#contact" data-wa="geral" class="wa-menu hover:opacity-100" aria-label="WhatsApp: conversar com Flávio (abre em nova aba)">WhatsApp</a>
     </nav>
   </header>
 
@@ -154,6 +161,7 @@
         Onde a estética encontra a substância.
         </p>
         <a href="#about" class="section-link">Descobrir Visão</a>
+        <div><a href="#contact" data-wa="geral" class="wa-link" aria-label="Conversar no WhatsApp (abre em nova aba)">Conversar no WhatsApp →</a></div>
       </div>
     </section>
 
@@ -185,6 +193,7 @@
       <div class="mask-h"><h2 class="giant-title serif-italic">com ia</h2></div>
       <p class="max-w-xl text-xl font-light opacity-60 mt-6">Filmes curtos criados e editados com inteligência artificial.</p>
       <a href="videos.html" class="section-link self-start">Assistir aos filmes</a>
+      <a href="#contact" data-wa="video" class="wa-link self-start" aria-label="Tem um projeto em mente? Conversar sobre um vídeo no WhatsApp (abre em nova aba)">Tem um projeto em mente? Conversar sobre um vídeo →</a>
     </section>
 
     <section id="sites">
@@ -196,6 +205,7 @@
       <div class="mask-h"><h2 class="giant-title serif-italic">&amp; design</h2></div>
       <p class="max-w-xl text-xl font-light opacity-60 mt-6">Sites com direção de arte, interação e identidade própria, do conceito ao código.</p>
       <a href="sites.html" class="section-link self-start">Ver os sites</a>
+      <a href="#contact" data-wa="site" class="wa-link self-start" aria-label="Tem um projeto em mente? Conversar sobre um site no WhatsApp (abre em nova aba)">Tem um projeto em mente? Conversar sobre um site →</a>
     </section>
 
     <section id="games">
@@ -312,12 +322,15 @@
       <div class="mask-v text-center">
         <a href="mailto:flavioparah@gmail.com" class="text-[12vw] font-black hover:opacity-20 transition-all leading-none">LET'S TALK</a>
       </div>
+      <a href="#contact" data-wa="geral" class="wa-link" aria-label="Prefere WhatsApp? Me chama aqui (abre em nova aba)">Prefere WhatsApp? Me chama aqui →</a>
       <div class="absolute bottom-10 w-full px-8 md:px-20 flex flex-wrap justify-between gap-x-6 gap-y-2 text-[10px] uppercase tracking-widest opacity-30">
         <div>© 2026 Flávio Furtado</div>
         <div>Todos os direitos reservados</div>
       </div>
     </footer>
   </main>
+
+  <script src="/whatsapp.js"></script>
 
   <script>
     // 1. Smooth Scroll (Lenis)

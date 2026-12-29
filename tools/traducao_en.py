@@ -249,3 +249,13 @@ T.update({
  'Um homem diante de uma fila de tanques, refeito em ASCII. Na tela, um controle de videogame que não leva a lugar nenhum: a questão nunca foi vencer.':
    'A man facing a line of tanks, remade in ASCII. On screen, a game controller that leads nowhere: it was never about winning.',
 })
+# WhatsApp (número e mensagens em whatsapp.js)
+T.update({
+ 'Conversar no WhatsApp →': 'Chat on WhatsApp →', 'Conversar no WhatsApp (abre em nova aba)': 'Chat on WhatsApp (opens in a new tab)',
+ 'WhatsApp: conversar com Flávio (abre em nova aba)': 'WhatsApp: chat with Flávio (opens in a new tab)',
+ 'Tem um projeto em mente? Conversar sobre um vídeo →': 'Have a project in mind? Let’s talk about a video →',
+ 'Tem um projeto em mente? Conversar sobre um vídeo no WhatsApp (abre em nova aba)': 'Have a project in mind? Let’s talk about a video on WhatsApp (opens in a new tab)',
+ 'Tem um projeto em mente? Conversar sobre um site →': 'Have a project in mind? Let’s talk about a website →',
+ 'Tem um projeto em mente? Conversar sobre um site no WhatsApp (abre em nova aba)': 'Have a project in mind? Let’s talk about a website on WhatsApp (opens in a new tab)',
+ 'Prefere WhatsApp? Me chama aqui →': 'Prefer WhatsApp? Message me here →', 'Prefere WhatsApp? Me chama aqui (abre em nova aba)': 'Prefer WhatsApp? Message me here (opens in a new tab)',
+})
