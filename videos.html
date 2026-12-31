@@ -59,6 +59,15 @@
     .player button::after{content:"";position:absolute;left:50%;top:50%;width:7.5%;aspect-ratio:.87;transform:translate(-40%,-50%);background:#030303;clip-path:polygon(0 0,100% 50%,0 100%)}
     .player button:focus-visible{outline:3px solid #fff;outline-offset:4px}
     .player.on button{display:none}
+    article.largo,article.largo:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:3.5rem}
+    .largo .player{aspect-ratio:16/9;max-width:none}
+    .largo .player button::before{left:91%;top:83%;width:max(8%,48px)}
+    .largo .player button:hover::before{width:max(9%,54px)}
+    .largo .player button::after{left:91%;top:83%;width:max(2.7%,16px)}
+    .largo .info{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem 6vw;align-items:start}
+    .largo .info>div:not(.quadros){display:grid;gap:1.4rem}
+    .largo .quadros{grid-column:1/-1;max-width:none;margin-top:1rem}
+    .largo .quadros img{aspect-ratio:16/9}
     section{padding-top:14vh}
     .grupo h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:300;font-size:clamp(2.2rem,5vw,4.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
     .grupo p{margin:0;max-width:36em;opacity:.75}
@@ -71,7 +80,7 @@
     .quadros img{aspect-ratio:9/16;object-fit:cover}
     footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem;padding-top:8vh;font-size:14px}
     footer span{opacity:.6}
-    @media(max-width:800px){article,article:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:2.2rem;padding:9vh 0}article:nth-of-type(even) .player{order:0}.back-btn{top:1rem;left:5vw}main{padding-top:16vh}}
+    @media(max-width:800px){.largo .info{grid-template-columns:minmax(0,1fr)}article,article:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:2.2rem;padding:9vh 0}article:nth-of-type(even) .player{order:0}.back-btn{top:1rem;left:5vw}main{padding-top:16vh}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}#canvas-webgl{display:none}}
   </style><link rel="alternate" hreflang="pt-BR" href="https://flaviofurtado.com/videos.html"><link rel="alternate" hreflang="en" href="https://flaviofurtado.com/en/videos.html"><link rel="alternate" hreflang="x-default" href="https://flaviofurtado.com/videos.html"><style id="lang-css">.lang-sw{position:fixed;right:2rem;top:1.5rem;z-index:10001;display:flex;gap:2px;mix-blend-mode:difference;font:900 10px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}.lang-sw a{color:#fff;text-decoration:none;opacity:.55;padding:8px 7px 8px 10px;border:1px solid transparent;transition:opacity .2s}.lang-sw a[aria-current]{opacity:1;border-color:rgba(255,255,255,.6)}.lang-sw a:hover,.lang-sw a:focus-visible{opacity:1}.lang-sw a:focus-visible{outline:1px solid #fff;outline-offset:2px}header.fixed>nav,nav.fixed.top-0>div:last-child{margin-top:2.25rem}.fixed.top-8.right-12{top:6rem}#canvas-container{opacity:.8}@media (max-width:767px){html{overflow-x:clip}.grid-cols-12{column-gap:0!important}.grid-half,.grid-narrow,.grid-offset-left,.grid-offset-right{grid-column:1/-1}}</style></head>
 <body>
@@ -84,6 +93,25 @@
       <h1>VÍDEOS <em>com ia</em></h1>
       <p>Filmes curtos criados e editados com inteligência artificial.</p>
     </header>
+
+    <section id="anarta">
+      <div class="grupo"><h2>Anarta</h2><p>Clipe do mantra que deu nome ao primeiro álbum, Entre Guirlandas e Entranhas.</p></div>
+      <article class="largo">
+        <div class="player">
+          <video src="videos/anarta-nrsimha.mp4" poster="videos/anarta-nrsimha.jpg" controls playsinline preload="none" aria-label="Nṛsiṁha Praṇāma"></video>
+          <button type="button" aria-label="Assistir: Nṛsiṁha Praṇāma"></button>
+        </div>
+        <div class="info">
+          <h3>Nṛsiṁha Praṇāma</h3>
+          <div>
+            <p>Um rei demônio toma os três mundos, mas não vence a fé do próprio filho. De um pilar do palácio surge Nṛsiṁhadeva, meio homem, meio leão. Metal, sânscrito e bonecos animados em código, inspirados no teatro de sombras da Indonésia e da Tailândia.</p>
+            <small>Composição e direção criativa: Krishna Parampara Das (Flávio Furtado)</small>
+            <small>6 min 14 s. Contém flashes intensos e sangue em animação.</small>
+          </div>
+          <div class="quadros"><img src="videos/anarta-nrsimha-1.jpg" alt="" loading="lazy"><img src="videos/anarta-nrsimha-2.jpg" alt="" loading="lazy"><img src="videos/anarta-nrsimha-3.jpg" alt="" loading="lazy"></div>
+        </div>
+      </article>
+    </section>
 
     <section id="cev">
       <div class="grupo"><h2>Centro de Estudos Vaishnavas</h2><p>Filosofia védica contada com humor seco e direção de arte.</p></div>

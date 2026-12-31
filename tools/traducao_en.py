@@ -27,6 +27,11 @@ T = {
 'VALOR': 'VALUE', 'Valor': 'Value', 'Ver Galeria': 'View Gallery', 'Ver Premiação': 'View Awards', 'Ver galeria': 'View gallery',
 'Ver games': 'View games', 'Ver portfólio criativo': 'View creative portfolio', 'Ver premiação': 'View awards', 'VÍDEOS': 'VIDEOS', 'com ia': 'with ai',
 # videos
+'Clipe do mantra que deu nome ao primeiro álbum, Entre Guirlandas e Entranhas.': 'Music video for the mantra that gave the first album its name, Entre Guirlandas e Entranhas (Between Garlands and Entrails).',
+'Assistir: Nṛsiṁha Praṇāma': 'Watch: Nṛsiṁha Praṇāma',
+'Um rei demônio toma os três mundos, mas não vence a fé do próprio filho. De um pilar do palácio surge Nṛsiṁhadeva, meio homem, meio leão. Metal, sânscrito e bonecos animados em código, inspirados no teatro de sombras da Indonésia e da Tailândia.': 'A demon king seizes the three worlds but cannot defeat his own son\'s faith. From a palace pillar bursts Nṛsiṁhadeva, half man, half lion. Metal, Sanskrit and puppets animated in code, inspired by the shadow theater of Indonesia and Thailand.',
+'Composição e direção criativa: Krishna Parampara Das (Flávio Furtado)': 'Composition and creative direction: Krishna Parampara Das (Flávio Furtado)',
+'6 min 14 s. Contém flashes intensos e sangue em animação.': '6 min 14 s. Contains intense flashing lights and animated blood.',
 'Aquarela animada sobre Heráclito, o rio e o corpo em fluxo. A forma muda o tempo todo. O ponto de luz no centro, não.': 'An animated watercolor about Heraclitus, the river and the body in flux. The form keeps changing. The point of light at its center does not.',
 'As marcas de altura na parede acompanham uma vida inteira, da menina à avó, e continuam em quem vem depois.': 'Height marks on a wall follow a whole life, from girl to grandmother, and carry on in whoever comes next.',
 'Assistir: O corpo é como um escafandro': 'Watch: The body is like a diving suit', 'Assistir: Qual a diferença entre João e Toby?': "Watch: What's the difference between João and Toby?",
