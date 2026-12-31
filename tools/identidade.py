@@ -13,6 +13,8 @@ DESC = {
  'videos': ('Filmes curtos criados e editados com IA por Flávio Furtado.', 'Short films created and edited with AI by Flávio Furtado.'),
  'sites': ('Sites criados por Flávio Furtado, com direção de arte, interação e identidade própria: I.A.S., AtmAI, Lián e Lián Sushi Bar.',
            'Websites created by Flávio Furtado, with art direction, interaction and their own identity: I.A.S., AtmAI, Lián and Lián Sushi Bar.'),
+ 'embalagens': ('Embalagens criadas por Flávio Furtado: Café Suruí e Castanha do Brasil da Coopaiter e a linha de rótulos do Moage Café.',
+                'Packaging designed by Flávio Furtado: Coopaiter\'s Café Suruí and Brazil nuts, and the Moage Café label line.'),
  'awards': ('Prêmios e seleções de Flávio Furtado: HackerNoon, BIG Festival, Game Jam Plus e mais.',
             'Awards and selections of Flávio Furtado: HackerNoon, BIG Festival, Game Jam Plus and more.'),
  'games': ('Jogos criados por Flávio Furtado, como Kurmatron e Ghostein.', 'Games created by Flávio Furtado, such as Kurmatron and Ghostein.'),
