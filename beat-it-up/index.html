@@ -575,6 +575,220 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   };
   var ORDER = ["graf", "anime", "wood", "ukiyo", "paper", "ink", "shadow", "oil"];
 
+  // v3/js/ko.js
+  var R = Math.random;
+  var BANG = [0.1, 0.5, 0.82, 1.1, 1.34, 1.56, 1.76, 1.94, 2.1, 2.25, 2.39, 2.52, 2.64, 2.75, 2.86, 2.96];
+  var HOLES = [[-0.2, -0.27, -2.3, 0.1, 0], [0.19, -0.21, -0.7, 0.5, 0], [0, -0.05, 1.57, 0.95, 1], [0.27, -0.06, 0.15, 1.3, 0], [-0.28, -0.03, 3, 1.6, 1], [0.03, -0.42, -1.5, 1.95, 0], [-0.07, 0.05, 2.1, 2.3, 2]];
+  var PIECE = [[0, 0, 0.33], [1, 0, 0.33], [2, 0, 0.33], [0, 0.33, 0.3], [1, 0.33, 0.3], [2, 0.33, 0.3], [1, 0.62, 0.38]];
+  var Ko = class {
+    constructor(B, ground, W3, on) {
+      Object.assign(this, { x: B.x, y: B.y, h: B.h, x0: B.x, g: ground, W: W3, on, t: 0, vx: (W3 * 0.66 - B.x) / 3.2, vy: 0, r: 0, vr: 0, n: 0, goo: [], puff: [], bits: null, tb: 0, acc: HOLES.map(() => 0), kick: 1 });
+    }
+    at(u, v) {
+      const c = Math.cos(this.r), s = Math.sin(this.r);
+      return [this.x + (u * c - v * s) * this.h, this.y + (u * s + v * c) * this.h];
+    }
+    drop(x2, y, a, v, s, c, st) {
+      if (this.goo.length > 130) this.goo.shift();
+      const p = st != null ? this.last?.[st] : null;
+      if (st != null) (this.last || (this.last = {}))[st] = null;
+      const q = { x: x2, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s, c, i: R() * 3 | 0, g: this.g + (R() - 0.25) * this.h * 0.5, t: 0, z: 0, p };
+      this.goo.push(q);
+      if (st != null) this.last[st] = q;
+    }
+    step(dt) {
+      this.t += dt;
+      const t = this.t, h = this.h;
+      this.kick = Math.max(0, this.kick - dt * 5);
+      if (!this.bits) {
+        const k = clamp((t - 2.15) / 0.5);
+        this.vy += lerp(h * 0.5, h * 5, k * k) * dt;
+        this.vy = Math.min(this.vy, lerp(h * 0.3, 2400, k));
+        this.y += this.vy * dt;
+        this.x += this.vx * dt;
+        this.vr += (-this.r * 3 * (1 - k) + Math.sign(this.vx) * (0.25 + k * 1.3)) * dt;
+        this.vr *= Math.exp(-dt * 1.2);
+        this.r += this.vr * dt;
+        while (this.n < BANG.length && t > BANG[this.n]) {
+          const i = this.n++, big = i % 4 === 0, [x2, y] = this.at((R() - 0.5) * 0.5, -0.2 + (R() - 0.5) * 0.34), s = h * (big ? 0.5 : 0.26 + R() * 0.12);
+          this.kick = big ? 1 : 0.6;
+          if (t < 2.3) this.vy -= h * (big ? 0.2 : 0.07);
+          this.vr += (R() - 0.5) * (big ? 2.2 : 1.1);
+          this.cloud(x2, y, s * 0.8, big ? 4 : 2);
+          for (let j = big ? 9 : 4; j--; ) this.drop(x2, y, R() * TAU, h * (0.7 + R() * 1.5), h * (0.05 + R() * 0.07), R() < 0.65 ? 0 : 1);
+          this.on("bang", x2, y, s, big, i);
+        }
+        HOLES.forEach(([u, v, a, t0, c], i) => {
+          if (t < t0) return;
+          const p = 0.45 + 0.55 * Math.max(0, Math.sin(t * 9 + i * 2.1));
+          this.acc[i] += dt * 26 * p;
+          while (this.acc[i] > 1) {
+            this.acc[i]--;
+            const [x2, y] = this.at(u, v);
+            this.drop(x2, y, a + this.r + Math.sin(t * 5 + i) * 0.22 + (R() - 0.5) * 0.1, h * (0.7 + 0.8 * p), h * (0.06 + 0.05 * p + R() * 0.03), c, i);
+          }
+        });
+        if (this.y + h * 0.1 > this.g || t > 4) this.burst();
+      } else {
+        this.tb += dt;
+        for (const b of this.bits) {
+          if (b.end) {
+            b.e += dt;
+            continue;
+          }
+          b.vy += h * 5 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.r += b.vr * dt;
+          if (this.tb < 0.9 && R() < dt * 26) this.drop(b.x, b.y, R() * TAU, h * 0.25, h * (0.035 + R() * 0.05), b.c);
+          if (b.y > b.g && b.vy > 0) {
+            if (b.n++) {
+              b.end = 1;
+              b.y = b.g;
+            } else {
+              b.y = b.g;
+              b.vy *= -0.36;
+              b.vx *= 0.55;
+              b.vr *= 0.5;
+              for (let j = 4; j--; ) this.drop(b.x, b.y, -Math.PI * R(), h * (0.3 + R() * 0.6), h * 0.05, b.c);
+            }
+          }
+        }
+      }
+      for (const q of this.goo) {
+        q.t += dt;
+        if (q.z) {
+          q.z += dt;
+          continue;
+        }
+        q.vy += h * 4.4 * dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        if (q.y > q.g && q.vy > 0) {
+          q.y = q.g;
+          q.z = 1e-3;
+        }
+      }
+      this.goo = this.goo.filter((q) => q.z < 1.5 && q.t < 5);
+      for (const q of this.puff) {
+        q.t += dt;
+        q.y -= dt * h * 0.28;
+        q.x += q.vx * dt;
+      }
+      this.puff = this.puff.filter((q) => q.t < q.d);
+    }
+    cloud(x2, y, s, n) {
+      for (let i = 0; i < n; i++) this.puff.push({ x: x2 + (R() - 0.5) * s, y: y + (R() - 0.5) * s * 0.6, s: s * (0.6 + R() * 0.7), t: -i * 0.04, d: 0.55 + R() * 0.5, r: R() * 6, vx: (R() - 0.5) * this.h * 0.5 });
+      if (this.puff.length > 26) this.puff.splice(0, this.puff.length - 26);
+    }
+    burst() {
+      const h = this.h, x2 = this.x, y = this.y - h * 0.15;
+      this.px = this.x;
+      this.bits = PIECE.map(([f, v, dv], i) => {
+        const [u, w] = this.at((f - 1) * 0.24, v + dv / 2 - 0.5), a = Math.atan2(w - this.y - h * 0.12, u - x2) || 0, s = h * (1 + R() * 0.7);
+        return { f, v, dv, x: u, y: w, r: this.r, vx: Math.cos(a) * s * 0.95, vy: -h * (1 + R() * 0.9) - (v ? 0 : h * 0.4), vr: (R() - 0.5) * 11, g: this.g + (R() - 0.1) * h * 0.32, n: 0, e: 0, c: i % 4 === 3 ? 1 : 0 };
+      });
+      this.cloud(x2, y, h * 0.42, 8);
+      for (let i = 0; i < 54; i++) this.drop(x2, y, -Math.PI * (0.04 + R() * 0.92), h * (0.8 + R() * 2.2), h * (0.05 + R() * 0.11), R() < 0.6 ? 0 : R() < 0.8 ? 1 : 2);
+      this.kick = 1;
+      this.on("burst", x2, y, h * 1.25, 1, 99);
+    }
+    get done() {
+      return this.bits && this.tb > 1.9;
+    }
+  };
+  var GC = [[0.5, 1, 0.12], [1, 0.15, 0.78], [0.1, 0.9, 1]];
+  function drawKo(k, { use: use2, set: set2, spr: spr2, fx: fx2, PR: PR2, R: RR }) {
+    const h = k.h, t = k.t;
+    use2(PR2.sp);
+    set2({ R: RR });
+    if (k.bits) {
+      const e2 = ease(k.tb / 0.5), w = h * 0.3;
+      spr2("goo1", 0, 1, k.px, k.g + w * 0.5 + h * 0.06, w, { dep: 0.17, id: 0.262, sq: [5.6 * e2, 0.62 * e2], em: 0.25, fade: clamp(k.tb - 1.4) });
+      spr2("goo0", 0, 1, k.px + h * 0.05, k.g + w * 0.5 + h * 0.05, w, { dep: 0.17, id: 0.27, sq: [4.1 * e2, 0.42 * e2], em: 0.35, fade: clamp(k.tb - 1.4) });
+    }
+    for (const q of k.goo) if (q.z) {
+      const e2 = 1 + Math.min(1, q.z * 9) * 0.9, s = q.s * 1.25;
+      spr2("goo" + q.c, 0, 1, q.x, q.y + s * 0.5, s, { dep: 0.18, id: 0.27 + q.i * 0.01, sq: [1.5 * e2, 0.42], em: 0.3, fade: clamp(q.z * 1.6 - 1.2) });
+    }
+    const puffs = (f) => {
+      for (const q of k.puff) if (q.t > 0 && q.r > 3 === f) {
+        const e2 = q.t / q.d, s = q.s * (0.5 + 0.8 * ease(e2));
+        spr2("puff", 0, 1, q.x, q.y + s * 0.5, s, { dep: f ? 0.5 : 0.46, id: f ? 0.36 : 0.28, rot: q.r + e2, fade: clamp(e2 * 1.7 - 0.7) });
+      }
+    };
+    puffs(false);
+    if (!k.bits) {
+      const j = k.kick, s = 1 + 0.05 * Math.sin(t * 38) * clamp(t);
+      spr2("boss", 0, 1, k.x + Math.sin(t * 61) * h * 0.018 * clamp(t * 2) + (Math.random() - 0.5) * h * 0.05 * j, k.y + h * 0.5, h, { dep: 0.48, id: 0.3, rot: k.r, flash: j > 0.55 ? 0.75 : Math.max(0, Math.sin(t * 26) - 0.55) * clamp(t - 0.8) * 0.7, sway: -14, swt: t * 9, sq: [s + 0.1 * j, 2 - s - 0.08 * j], tint: [1, 0.45, 0.8, 0.24 + 0.12 * clamp((t - 1) / 2)] });
+    } else for (const b of k.bits) spr2("boss", b.f, 3, b.x, b.y + h * b.dv * 0.5, h * b.dv, { dep: 0.48, id: 0.3 + b.f * 0.012, v0: b.v, v1: b.dv, sq: [1 / b.dv, 1], rot: b.r, flash: clamp(0.5 - k.tb * 3), tint: [1, 0.4, 0.8, 0.2], fade: clamp(b.e * 1.4 - 0.5) });
+    puffs(true);
+    use2(PR2.fx);
+    set2({ R: RR });
+    const L_ = [];
+    for (const q of k.goo) if (!q.z) {
+      const p = q.p && !q.p.z && q.p.t < 5 ? q.p : null, a = p ? p.x : q.x + q.vx * 0.035, b = p ? p.y : q.y + q.vy * 0.035, d = Math.min(Math.hypot(a - q.x, b - q.y), h * 0.34);
+      L_.push([(a + q.x) / 2, (b + q.y) / 2, q.s * (p ? 0.82 : 1), d + q.s, Math.atan2(b - q.y, a - q.x) + Math.PI / 2, q]);
+    }
+    const e = Math.max(4, h * 0.018);
+    for (const [x2, y, w, l, r] of L_) fx2(3, x2, y + l / 2 + e, w + e * 2, l + e * 2, { dep: 0.55, id: 0.33, k: 0, rot: r, col: [0.04, 0.01, 0.07] });
+    for (const [x2, y, w, l, r, q] of L_) fx2(3, x2, y + l / 2, w, l, { dep: 0.55, id: 0.33, k: 0.3, rot: r, col: GC[q.c] });
+    for (const [x2, y, w, l, r] of L_) if (w > h * 0.075) fx2(3, x2 - w * 0.14, y - l * 0.05 + l * 0.2, w * 0.24, l * 0.4, { dep: 0.55, id: 0.33, k: 0.8, rot: r, col: [0.94, 1, 0.9] });
+  }
+  var gooArt = (col) => (x2) => {
+    x2.lineJoin = "round";
+    const p = [[48, 8], [74, 22], [86, 50], [76, 78], [48, 89], [20, 79], [9, 51], [22, 21]];
+    const path = () => {
+      x2.beginPath();
+      p.forEach(([a, b], i) => {
+        const [c, d] = p[(i + 1) % 8];
+        i ? 0 : x2.moveTo((a + p[7][0]) / 2, (b + p[7][1]) / 2);
+        x2.quadraticCurveTo(a, b, (a + c) / 2, (b + d) / 2);
+      });
+      x2.closePath();
+    };
+    path();
+    x2.strokeStyle = "#0b0212";
+    x2.lineWidth = 15;
+    x2.stroke();
+    x2.fillStyle = col;
+    x2.fill();
+    x2.save();
+    x2.clip();
+    x2.fillStyle = "rgba(20,0,60,.38)";
+    x2.beginPath();
+    x2.ellipse(60, 74, 46, 22, -0.4, 0, TAU);
+    x2.fill();
+    x2.restore();
+    x2.fillStyle = "#fff";
+    x2.beginPath();
+    x2.ellipse(35, 32, 11, 6, -0.7, 0, TAU);
+    x2.fill();
+  };
+  var puffArt = (x2) => {
+    const c = [[48, 48, 27], [26, 52, 18], [68, 56, 19], [38, 28, 18], [62, 30, 17], [48, 70, 18]], d = (k, f) => {
+      x2.fillStyle = f;
+      for (const [a, b, r] of c) {
+        x2.beginPath();
+        x2.arc(a, b, r + k, 0, TAU);
+        x2.fill();
+      }
+    };
+    d(5, "#0b0212");
+    d(0, "#4a1a7a");
+    x2.save();
+    x2.translate(-5, -6);
+    d(-7, "#7a2ab0");
+    x2.restore();
+    x2.strokeStyle = "#ff2bd1";
+    x2.lineWidth = 3;
+    for (const [a, b, r] of c.slice(1, 4)) {
+      x2.beginPath();
+      x2.arc(a, b, r - 4, 3.3, 5);
+      x2.stroke();
+    }
+  };
+
   // web/js/world.js
   var can = (w, h) => {
     const c = document.createElement("canvas");
@@ -595,20 +809,20 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     dometower: { sky: ["#0c0420", "#3a1470", "#c06a1a"], sun: null, sky1: "#1c0a3c", win: "#ffd21a", grid: "#ffc21a", floor: ["#3a1a58", "#140828"], props: ["pillar", "lamp", "speaker"], sky2: "dome", fx: "beams" },
     bigbrain: { sky: ["#05010c", "#2a0648", "#a00a86"], sun: null, sky1: "#12042a", win: "#ff3df0", grid: "#e02bff", floor: ["#2e0848", "#0c0218"], props: ["pillar", "speaker", "banner"], sky2: "pyramid", fx: "bolt" }
   };
-  function hatch(c, x2, y, w, h, col, n, R2) {
+  function hatch(c, x2, y, w, h, col, n, R3) {
     c.strokeStyle = col;
     c.lineWidth = 2;
     c.lineCap = "round";
     c.beginPath();
     for (let i = 0; i < n; i++) {
-      const a = x2 + R2() * w, b = y + R2() * h, l = 6 + R2() * 16;
+      const a = x2 + R3() * w, b = y + R3() * h, l = 6 + R3() * 16;
       c.moveTo(a, b);
       c.lineTo(a + l, b - l * 0.5);
     }
     c.stroke();
   }
   function prop(kind, th, seed2) {
-    const c = can(300, 520), x2 = c.getContext("2d"), R2 = rnd(seed2 * 97 + 11);
+    const c = can(300, 520), x2 = c.getContext("2d"), R3 = rnd(seed2 * 97 + 11);
     x2.lineJoin = x2.lineCap = "round";
     const out = (f, w = 9) => {
       x2.lineWidth = w;
@@ -622,7 +836,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.shadowBlur = b;
     };
     if (kind === "palm") {
-      const tx = 150 + (R2() - 0.5) * 70, ty = 150;
+      const tx = 150 + (R3() - 0.5) * 70, ty = 150;
       x2.beginPath();
       x2.moveTo(134, 518);
       x2.quadraticCurveTo(140, 320, tx - 9, ty);
@@ -640,7 +854,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         x2.stroke();
       }
       for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 9; i++) {
-        const a = -Math.PI * (i / 8) + (R2() - 0.5) * 0.1, l = 118 + R2() * 20, ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.55 + 50 + Math.abs(Math.cos(a)) * 28;
+        const a = -Math.PI * (i / 8) + (R3() - 0.5) * 0.1, l = 118 + R3() * 20, ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.55 + 50 + Math.abs(Math.cos(a)) * 28;
         x2.beginPath();
         x2.moveTo(tx, ty);
         x2.quadraticCurveTo(tx + Math.cos(a) * l * 0.6, ty + Math.sin(a) * l * 0.9 - 34, ex, ey);
@@ -686,7 +900,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.lineTo(78, 360);
       x2.closePath();
       out(th.win === "#ff3df0" ? "#7a0a8a" : "#d01a2a");
-      hatch(x2, 84, 60, 150, 250, "rgba(0,0,0,.35)", 34, R2);
+      hatch(x2, 84, 60, 150, 250, "rgba(0,0,0,.35)", 34, R3);
       x2.strokeStyle = "#ffcf2a";
       x2.lineWidth = 12;
       x2.beginPath();
@@ -727,7 +941,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.beginPath();
       x2.rect(82, 320, 136, 196);
       out("#3a2a5a");
-      hatch(x2, 90, 330, 100, 170, "#150a28", 40, R2);
+      hatch(x2, 90, 330, 100, 170, "#150a28", 40, R3);
       x2.fillStyle = INK;
       x2.fillRect(82, 378, 136, 8);
       x2.fillRect(82, 446, 136, 8);
@@ -780,7 +994,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.strokeRect(110, 58, 80, 446);
       x2.shadowBlur = 0;
       x2.fillStyle = th.win;
-      for (let j = 0; j < 14; j++) for (let i = 0; i < 3; i++) if (R2() > 0.45) x2.fillRect(120 + i * 22, 74 + j * 30, 14, 16);
+      for (let j = 0; j < 14; j++) for (let i = 0; i < 3; i++) if (R3() > 0.45) x2.fillRect(120 + i * 22, 74 + j * 30, 14, 16);
     } else if (kind === "buoy") {
       x2.beginPath();
       x2.ellipse(150, 480, 92, 34, 0, 0, TAU);
@@ -807,8 +1021,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     return c;
   }
   function skyline(kind, th, W3, H4, seed2) {
-    const a = can(W3, H4), b = can(W3, H4), x2 = a.getContext("2d"), z = b.getContext("2d"), R2 = rnd(seed2), P4 = (i, j, w, h) => {
-      (R2() > 0.4 ? z : x2).fillRect(i, j, w, h);
+    const a = can(W3, H4), b = can(W3, H4), x2 = a.getContext("2d"), z = b.getContext("2d"), R3 = rnd(seed2), P4 = (i, j, w, h) => {
+      (R3() > 0.4 ? z : x2).fillRect(i, j, w, h);
     };
     x2.fillStyle = z.fillStyle = th.sky1;
     const cx = W3 / 2;
@@ -844,14 +1058,14 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.globalAlpha = 0.55;
       x2.fillStyle = z.fillStyle = th.win;
       const st = kind === "glass" ? 7 : 11;
-      for (let j = y + 30; j < H4 - 8; j += st + 3) for (let i = X2 + 7; i < X2 + w - 8; i += st) if (R2() > 0.58) P4(i, j, st - 5, st - 4);
+      for (let j = y + 30; j < H4 - 8; j += st + 3) for (let i = X2 + 7; i < X2 + w - 8; i += st) if (R3() > 0.58) P4(i, j, st - 5, st - 4);
       x2.globalAlpha = 1;
     };
     const n = Math.ceil(W3 / 46), hm = kind === "low" ? 0.22 : 0.62;
     for (let p = 0; p < 2; p++) for (let i = -1; i < n; i++) {
-      const X2 = i * 46 + R2() * 20, d = Math.abs(X2 - cx) / cx;
+      const X2 = i * 46 + R3() * 20, d = Math.abs(X2 - cx) / cx;
       if (p && d < 0.2) continue;
-      tower(X2, 34 + R2() * 44, H4 * hm * (0.25 + 0.75 * d) * (0.5 + R2() * 0.7) * (p ? 0.7 : 1), R2() * 4 | 0);
+      tower(X2, 34 + R3() * 44, H4 * hm * (0.25 + 0.75 * d) * (0.5 + R3() * 0.7) * (p ? 0.7 : 1), R3() * 4 | 0);
     }
     x2.lineWidth = 4;
     x2.strokeStyle = edge;
@@ -905,7 +1119,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         z.moveTo(cx - w * 0.9, y);
         z.lineTo(cx - w * 0.3, y);
         z.lineTo(cx - w * 0.2, y + 12);
-        z.lineTo(cx + w * (R2() * 0.6), y + 12);
+        z.lineTo(cx + w * (R3() * 0.6), y + 12);
         z.stroke();
       }
     }
@@ -971,12 +1185,12 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   var N = null;
   var nz = () => {
     if (N) return N;
-    const R2 = rnd(91), a = new Float32Array(4096);
-    for (let i = 0; i < 4096; i++) a[i] = R2() - 0.5;
+    const R3 = rnd(91), a = new Float32Array(4096);
+    for (let i = 0; i < 4096; i++) a[i] = R3() - 0.5;
     return N = a;
   };
   function grit(c, { amp = 2, drip = 1, seed: seed2 = 1, spray = 1 } = {}) {
-    const W3 = c.width, H4 = c.height, x2 = c.getContext("2d"), I2 = x2.getImageData(0, 0, W3, H4), s = new Uint32Array(I2.data.buffer.slice(0)), o = new Uint32Array(I2.data.buffer), A2 = nz(), R2 = rnd(seed2 * 17 + 3);
+    const W3 = c.width, H4 = c.height, x2 = c.getContext("2d"), I2 = x2.getImageData(0, 0, W3, H4), s = new Uint32Array(I2.data.buffer.slice(0)), o = new Uint32Array(I2.data.buffer), A2 = nz(), R3 = rnd(seed2 * 17 + 3);
     const v = (a, b) => {
       const i = a | 0, j = b | 0, f = a - i, g2 = b - j, q = (m, n) => A2[(m & 63) + (n & 63) * 64];
       return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g2) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g2;
@@ -1006,7 +1220,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     }
     x2.putImageData(I2, 0, 0);
     if (drip) for (let n = W3 * drip / 7 | 0; n-- > 0; ) {
-      const X2 = R2() * W3 | 0, y0 = H4 * (0.1 + R2() * 0.7) | 0;
+      const X2 = R3() * W3 | 0, y0 = H4 * (0.1 + R3() * 0.7) | 0;
       for (let y = y0; y < Math.min(H4 - 8, y0 + 90); y++) {
         const k = y * W3 + X2;
         if (op(k) && !op(k + W3 * 3)) {
@@ -1019,7 +1233,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
             }
           }
           if (!q) break;
-          const l = 8 + R2() * R2() * 46, w = 1.6 + R2() * 1.8;
+          const l = 8 + R3() * R3() * 46, w = 1.6 + R3() * 1.8;
           x2.strokeStyle = x2.fillStyle = `rgb(${q & 255},${q >> 8 & 255},${q >> 16 & 255})`;
           x2.lineWidth = w;
           x2.lineCap = "round";
@@ -1101,9 +1315,9 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   };
   var shieldS = (c) => pth("M-58 -96L58 -96L64 70L0 104L-64 70Z", INK2, 0) + pth("M-50 -88L50 -88L55 65L0 94L-55 65Z", "#232a5c", 6) + pth("M-44 -82L-6 -82L-12 82L-49 62Z", "#4a58b8", 0) + ln("M-44 -80L-49 60", NA, 6) + ln("M47 -80L52 60", NB, 5) + rc(-36, -66, 72, 24, 2, "#05060f", 5) + ln("M-34 -16L34 54M34 -18L-34 56", INK2, 24) + ln("M-34 -16L34 54M34 -18L-34 56", c, 14) + ln("M20 -84L8 -66L22 -50", WH, 3);
   function fig(id, f, l) {
-    const B = BODY[id], c = LC[l], d = DK[l], hurt = f > 5, a = (f + 0.5) / 6 * TAU2, s = hurt ? 0 : Math.sin(a), w = B.w, bob = hurt ? 0 : -Math.abs(Math.cos(a)) * 11, y = 142 + bob, hip = 268 + bob, sh2 = 60 * w, R2 = B.roll;
+    const B = BODY[id], c = LC[l], d = DK[l], hurt = f > 5, a = (f + 0.5) / 6 * TAU2, s = hurt ? 0 : Math.sin(a), w = B.w, bob = hurt ? 0 : -Math.abs(Math.cos(a)) * 11, y = 142 + bob, hip = 268 + bob, sh2 = 60 * w, R3 = B.roll;
     let LL, RL, LA, RA, hx2 = s * 5, hy = 106 + bob, lean = s * 3.2, out = "";
-    if (!hurt && R2) {
+    if (!hurt && R3) {
       const q = Math.sin(a) * 46;
       LL = [[-20, hip], [-36 - Math.max(0, q) * 0.7, 340], [-32 - Math.max(0, q) * 1.5, 452 - Math.max(0, q) * 0.6]];
       RL = [[20, hip], [36 + Math.max(0, -q) * 0.7, 340], [32 + Math.max(0, -q) * 1.5, 452 - Math.max(0, -q) * 0.6]];
@@ -1132,7 +1346,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       RA = [[sh2, y + 10], [sh2 + 28, y + 24], [sh2 + 34, y - 38]];
       hy = 100;
     }
-    const lw = 40 * Math.min(1.25, w), aw = 34 * Math.min(1.3, w), ft = R2 ? (q) => skate(q[0], q[1], B.shoe) : (q) => boot(q[0], q[1] + 4, B.shoe, Math.min(1.25, w)), legs = [[LL, s > 0], [RL, s <= 0]].sort((p, q) => p[1] - q[1]);
+    const lw = 40 * Math.min(1.25, w), aw = 34 * Math.min(1.3, w), ft = R3 ? (q) => skate(q[0], q[1], B.shoe) : (q) => boot(q[0], q[1] + 4, B.shoe, Math.min(1.25, w)), legs = [[LL, s > 0], [RL, s <= 0]].sort((p, q) => p[1] - q[1]);
     for (const [L2] of legs.slice().reverse()) out += limb(L2, lw, B.leg, B.ld) + (id === "girl" ? ln(P2([[L2[0][0] - 12, L2[0][1] + 24], [L2[1][0] + 10, L2[1][1] - 12], [L2[1][0] - 14, L2[1][1] + 20], [L2[2][0] + 10, L2[2][1] - 50]]), INK2, 4) + ln(P2([[L2[0][0] + 12, L2[0][1] + 24], [L2[1][0] - 12, L2[1][1] - 8], [L2[1][0] + 12, L2[1][1] + 26], [L2[2][0] - 12, L2[2][1] - 50]]), INK2, 4) : "") + (w > 1.2 || id === "tv" ? rc(L2[1][0] - 20, L2[1][1] - 16, 40, 30, 5, "#2a1a4a", 6) : "") + ft(L2[2]);
     const [sc, sd] = B.sleeve || [B.skin, B.sd], arm = (q, rt) => {
       const fx2 = q[2], up = fx2[1] < y + 50, r = 23 * Math.min(1.2, w) * (up ? 1.16 : 1);
@@ -1331,7 +1545,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     return { t, w: src.naturalWidth || src.width, h: src.naturalHeight || src.height };
   }
   function city(near) {
-    const w = 1600, h = 520, c = can2(w, h), x2 = c.getContext("2d"), R2 = rnd(near ? 41 : 17), body3 = near ? "#2c0a4a" : "#5a1470", rim = near ? "#ffb02a" : "#ff5a9a", win = "#ffd84a";
+    const w = 1600, h = 520, c = can2(w, h), x2 = c.getContext("2d"), R3 = rnd(near ? 41 : 17), body3 = near ? "#2c0a4a" : "#5a1470", rim = near ? "#ffb02a" : "#ff5a9a", win = "#ffd84a";
     x2.lineJoin = "round";
     const tw = (X2, W_, T, k) => {
       const y = h - T;
@@ -1368,7 +1582,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       if (near) {
         x2.fillStyle = win;
         const s = 13;
-        for (let j = y + 66; j < h - 12; j += s + 7) for (let i = X2 + 10; i < X2 + W_ - 12; i += s) if (R2() > 0.52) x2.fillRect(i, j, 7, 11);
+        for (let j = y + 66; j < h - 12; j += s + 7) for (let i = X2 + 10; i < X2 + W_ - 12; i += s) if (R3() > 0.52) x2.fillRect(i, j, 7, 11);
       }
       x2.restore();
       x2.strokeStyle = rim;
@@ -1378,7 +1592,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.lineTo(X2 + W_ - 2, y + (k === 2 ? 48 : k === 3 ? W_ / 2 : 2));
       if (k === 1) x2.lineTo(X2 + 2, y + 52);
       x2.stroke();
-      if (R2() > 0.55 && k !== 3) {
+      if (R3() > 0.55 && k !== 3) {
         x2.beginPath();
         x2.moveTo(X2 + W_ / 2, y + 10);
         x2.lineTo(X2 + W_ / 2, y - 60);
@@ -1388,8 +1602,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     if (!near) {
       const cx = w / 2;
       for (let i = 0; i < 22; i++) {
-        const X2 = i * 74 + R2() * 20 - 20, d = Math.abs(X2 + 30 - cx) / cx;
-        tw(X2, 50 + R2() * 40, 120 + d * 120 + R2() * 190, R2() * 4 | 0);
+        const X2 = i * 74 + R3() * 20 - 20, d = Math.abs(X2 + 30 - cx) / cx;
+        tw(X2, 50 + R3() * 40, 120 + d * 120 + R3() * 190, R3() * 4 | 0);
       }
       x2.fillStyle = "#7a1a86";
       x2.beginPath();
@@ -1414,8 +1628,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       x2.stroke();
     } else {
       for (const s of [-1, 1]) for (let i = 0; i < 10; i++) {
-        const W_ = 56 + R2() * 46, X3 = w / 2 + s * (210 + i * 66 + R2() * 14) - W_ / 2;
-        tw(X3, W_, 90 + i * 20 + R2() * 130, (i * 3 + (s > 0 ? 1 : 0)) % 4);
+        const W_ = 56 + R3() * 46, X3 = w / 2 + s * (210 + i * 66 + R3() * 14) - W_ / 2;
+        tw(X3, W_, 90 + i * 20 + R3() * 130, (i * 3 + (s > 0 ? 1 : 0)) % 4);
       }
       const X2 = w / 2 - 330;
       x2.fillStyle = body3;
@@ -1493,6 +1707,15 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     TX.amp = tex(speaker());
     TX.fire = tex(prop("fire", { win: "#ffd84a", grid: "#ff3df0", sky1: "#2c0a4a" }, 4));
     for (let l = 0; l < 3; l++) TX["disc" + l] = tex(await disc(l));
+    {
+      const mk = (d, seed2) => {
+        const c = can2(96, 96);
+        d(c.getContext("2d", { willReadFrequently: true }));
+        return tex(grit(c, { amp: 0.9, drip: 0, seed: seed2, spray: 0.5 }));
+      };
+      ["#8dff2a", "#ff2bd1", "#19e3ff"].forEach((c, i) => TX["goo" + i] = mk(gooArt(c), i + 4));
+      TX.puff = mk(puffArt, 9);
+    }
     await setSet(null);
   }
   var SET0 = { road: [["wall3", "amp", "fire", "tower"]], pk0: [0, 0, 1, 0.6], pk1: [0, 1], near: 1, boss: 0.74, cast: ["tv", "girl"], ga: ["#ff3df0", "#ffe52b"], th: { sky: ["#12041f", "#5a1a9a", "#c060ff"], sun: ["#ffe52b", "#ff2bd1", 0.9], floor: ["#4a0a5e", "#14041f"], win: "#ffd84a", grid: "#ff3df0", sky1: "#2c0a4a" } };
@@ -1594,15 +1817,15 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   function render(s) {
     fit();
     layout();
-    const R2 = [V.W, V.H], K = LOOK[s.look], { beat, pul, time } = s;
+    const R3 = [V.W, V.H], K = LOOK[s.look], { beat, pul, time } = s;
     gl.viewport(0, 0, W2, H3);
     gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, F2.s.f);
     use(PR.bg);
-    set({ R: R2, hy: L.hy, gy: L.gy, lane: L.lane, adv: (s.adv || 0) % 64, beat: Math.max(0, beat + 400), pul, time, ...K, k0: K.k0, k1: K.k1, ...["graf", "anime", "oil"].includes(s.look) && ST2.pal || {} });
+    set({ R: R3, hy: L.hy, gy: L.gy, lane: L.lane, adv: (s.adv || 0) % 64, beat: Math.max(0, beat + 400), pul, time, ...K, k0: K.k0, k1: K.k1, ...["graf", "anime", "oil"].includes(s.look) && ST2.pal || {} });
     quad();
     use(PR.sp);
-    set({ R: R2, T: 0 });
+    set({ R: R3, T: 0 });
     gl.activeTexture(gl.TEXTURE0);
     const sw = Math.sin(beat * Math.PI / 8) * 10, cw = Math.max(V.W * 1.12, 860), ch = V.port ? cw * 520 / 1600 : L.hy * 0.74, tw = ch * 1600 / 520;
     const grow = 1 + 0.3 * clamp(s.prog || 0);
@@ -1628,7 +1851,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       IT.push([z, () => {
         if (k === "fire") {
           use(PR.fi);
-          set({ R: R2, time, pul, pos: [p.x, p.y - h * 0.42], size: [h * 0.72, h * (1 + pul * 0.3)], sq: [1, 1], rot: 0, sway: 0, skew: 0, fr: [0, 1, 0, 1], dep: o.dep, id: 0.5, seed: sd * 3 + n });
+          set({ R: R3, time, pul, pos: [p.x, p.y - h * 0.42], size: [h * 0.72, h * (1 + pul * 0.3)], sq: [1, 1], rot: 0, sway: 0, skew: 0, fr: [0, 1, 0, 1], dep: o.dep, id: 0.5, seed: sd * 3 + n });
           quad();
           use(PR.sp);
           spr("fire", 0, 1, p.x, p.y, h * 0.5, { dep: o.dep + 0.01, id: 0.54, v0: 0.6, v1: 0.4, sq: [1.22, 1] });
@@ -1644,20 +1867,21 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     }
     IT.sort((p, q) => q[0] - p[0]);
     for (const i of IT) i[1]();
-    if (ST2.boss && s.boss !== 0) {
+    if (s.ko) drawKo(s.ko, { use, set, spr, fx, PR, R: R3 });
+    else if (ST2.boss && s.boss !== 0) {
       const B = bossAt(beat, s.fall), th = s.thr || 0;
       spr("boss", 0, 1, B.x + (s.bossHit ? (Math.random() - 0.5) * 22 * s.bossHit : 0), B.y + B.h * 0.5 + th * 22, B.h * (1 + pul * 0.035), { dep: 0.48, id: 0.3, sway: -9, swt: beat * Math.PI / 2, flash: s.bossHit * 0.6, sq: [1 + pul * 0.02 + th * 0.14 + s.bossHit * 0.08, 1 - th * 0.12 - s.bossHit * 0.08], rot: Math.cos(beat * Math.PI / 8) * 0.07 + (s.fall || 0) * 0.9 + s.bossHit * 0.12 });
     }
     use(PR.fx);
-    set({ R: R2 });
+    set({ R: R3 });
     for (let i = 0; i < 3; i++) {
       const p = pr((i - 1) * L.lane, 1), w = L.lane * 0.78;
       fx(1, p.x, p.y + w * 0.19, w, w * 0.38, { dep: 0.13, id: 0.27 + i * 0.01, lk: i + 1, col: LC2[i], seed: 0.25 + 0.35 * s.pad[i], k: s.ring[i] });
     }
     use(PR.sp);
-    set({ R: R2 });
+    set({ R: R3 });
     use(PR.fx);
-    set({ R: R2 });
+    set({ R: R3 });
     for (const e of s.en) fx(2, e.x, e.y + e.h * 0.05, e.h * 0.5, e.h * 0.1, { dep: 0.125, id: 0.15, col: [0.06, 0.01, 0.1] });
     use(PR.sp);
     for (const e of s.en) {
@@ -1668,7 +1892,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       else spr(`e${e.l + 1}_walk`, e.f, 5, e.x, e.y - e.hop, e.h * 1.2, { dep: e.dep, id: e.id, lk: e.l + 1, tint: e.tint, sq: [e.sq[0] * 1.1, e.sq[1]], flash: e.flash, rot: e.rot, skew: e.skew, fade: e.fade });
     }
     use(PR.fx);
-    set({ R: R2 });
+    set({ R: R3 });
     for (const f of s.fx) fx(0, f.x, f.y + f.s / 2, f.s, f.s, { dep: 0.78, id: 0.84, k: f.k, seed: f.seed, col: f.col, col2: [1, 0.97, 0.75], rot: f.seed });
     use(PR.sp);
     for (const e of s.fly) {
@@ -1682,7 +1906,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       for (let i = (d.tr || []).length - 1; i >= 0; i--) {
         const q = d.tr[i];
         use(PR.fx);
-        set({ R: R2 });
+        set({ R: R3 });
         const w = q.s * (0.62 - i * 0.14);
         fx(3, q.x, q.y + w * 0.5, w, w, { dep: 0.8, id: 0.72 + i * 0.012, k: 0.4, col: LC2[d.l], lk: d.l + 1 });
       }
@@ -1691,7 +1915,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     }
     if (s.aura > 0.05) {
       use(PR.fx);
-      set({ R: R2 });
+      set({ R: R3 });
       const x2 = L.cx + L.hx, y = L.hero - (V.port ? 350 : 330), z = (V.port ? 840 : 760) * s.aura;
       fx(0, x2, y + z / 2, z, z, { dep: 0.87, id: 0.86, k: 0.72, seed: 1.3, rot: time * 2.2, col: [0.2, 0.75, 1], col2: [1, 1, 1] });
       fx(0, x2, y + z * 0.41, z * 0.82, z * 0.82, { dep: 0.88, id: 0.87, k: 0.74, seed: 2.9, rot: -time * 3, col: [1, 0.88, 0.15], col2: [1, 0.2, 0.8] });
@@ -1706,7 +1930,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       spr(h.n, h.f, h.c, L.cx + L.hx + h.x, L.hero + h.y, h.h, { dep: 0.93, id: 0.92, sq: h.sq, rot: h.rot, skew: h.skew, flash: h.flash, tint: h.tint });
     }
     use(PR.fx);
-    set({ R: R2 });
+    set({ R: R3 });
     for (const p of s.parts) fx(p.m, p.x, p.y, p.r, p.r, { dep: 0.96, id: 0.96, k: p.e, col: p.c, rot: p.a });
     use(PR.sp);
     if (s.pow) for (const p of s.pow) spr("pow", p.f, 4, p.x, p.y + p.s / 2, p.s, { dep: 0.975, id: 0.975, rot: p.r, em: 0.6, fade: p.fade });
@@ -1719,7 +1943,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     gl.bindTexture(gl.TEXTURE_2D, F2.s.t[0]);
     const st = (k, wipe) => {
       use(PR[k]);
-      set({ C: 0, M: 1, R: R2, px: [Math.max(1 / R2[0], 1 / W2), Math.max(1 / R2[1], 1 / H3)], time, beat: beat + 400, pul, hit: s.hit, hy: L.hy, wipe, wseed: s.wseed || 0, ga: ST2.g2[0], gb: ST2.g2[1], q12: Math.floor(time * 10) * 1.37 % 97 });
+      set({ C: 0, M: 1, R: R3, px: [Math.max(1 / R3[0], 1 / W2), Math.max(1 / R3[1], 1 / H3)], time, beat: beat + 400, pul, hit: s.hit, hy: L.hy, wipe, wseed: s.wseed || 0, ga: ST2.g2[0], gb: ST2.g2[1], q12: Math.floor(time * 10) * 1.37 % 97 });
       quad();
     };
     if (s.prev && s.wipe < 1) st(s.prev, 1);
@@ -1727,7 +1951,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     use(PR.cp);
     gl.bindTexture(gl.TEXTURE_2D, F2.p.t[0]);
-    set({ T: 0, R: R2, time, pul, hurt: s.hurt, hot: s.hot, low: s.low, fl: s.fl || 0, wav: s.wav || 0, wam: s.wam || 0, chg: s.chg || 0, amb: ST2.amb || 0, bt: beat + 400, ga: ST2.g2[0], gb: ST2.g2[1], wc: [(L.cx + L.hx) / V.W, 1 - (L.hero - (V.port ? 360 : 340)) / V.H], cam: s.cam });
+    set({ T: 0, R: R3, time, pul, hurt: s.hurt, hot: s.hot, low: s.low, fl: s.fl || 0, wav: s.wav || 0, wam: s.wam || 0, chg: s.chg || 0, amb: ST2.amb || 0, bt: beat + 400, ga: ST2.g2[0], gb: ST2.g2[1], wc: [(L.cx + L.hx) / V.W, 1 - (L.hero - (V.port ? 360 : 340)) / V.H], cam: s.cam });
     quad();
   }
 
@@ -1778,13 +2002,13 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   var PK = "#ff1f9c";
   var LC3 = ["#22ff5a", "#ffe026", "#ff334d"];
   var gen = -1;
-  var R = Math.random;
+  var R2 = Math.random;
   var seed = (s) => {
     let h = 7;
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483646;
     return h + 1;
   };
-  var J = (a) => (R() - 0.5) * 2 * a;
+  var J = (a) => (R2() - 0.5) * 2 * a;
   function trace(c, pts, { close = 1, a = 2, over = 0 } = {}) {
     const P4 = close ? [...pts, pts[0]] : pts;
     c.beginPath();
@@ -1856,11 +2080,11 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     let s = CC.get(key);
     if (s) return s;
     const k = clamp(V.s * 1.3, 1, 2), pd = o.pad ?? PAD, c = can3((w + pd * 2) * k, (h + pd * 2) * k), x2 = c.getContext("2d", { willReadFrequently: true });
-    R = rnd(seed(key));
+    R2 = rnd(seed(key));
     x2.scale(k, k);
     x2.translate(pd, pd);
     draw(x2);
-    R = Math.random;
+    R2 = Math.random;
     grit(c, { amp: o.amp ?? 1, drip: o.drip ?? 0, seed: seed(key) % 97, spray: o.spray ?? 0.75 });
     const m = o.mis ?? 1;
     s = { c, a: m ? tint(c, CY) : null, b: m ? tint(c, PK) : null, w: w + pd * 2, h: h + pd * 2, pd, m, k };
@@ -3504,11 +3728,33 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       } else sfx("punch2", 0.4, 0.8);
       if (this.boss <= 0) {
         this.ko = 1;
+        this.die();
         this.score += 5e3;
         this.popAt(V.W / 2, L.hy * 0.8, say("NOCAUTE!", "KNOCKOUT!"), "#ffe026", 2);
         boom(1.4, 1);
         this.shk = 30;
       }
+    }
+    // fim do chefão: cada estouro tem clarão, tranco na câmera e som próprio
+    die() {
+      const B = bossAt(this.beat), D2 = this.dead = new Ko(B, L.hy + (L.gy - L.hy) * 0.34, V.W, (k, x2, y, s, big, i) => {
+        this.fx.push({ x: x2, y, s: s * (big ? 1.25 : 1), t: ms3(), seed: i * 1.3 % 6, l: i % 3 ? 1 : 2 });
+        if (k === "burst") {
+          for (const u of [-0.5, 0.5]) this.fx.push({ x: x2 + u * s * 0.4, y: y + s * 0.1, s: s * 0.6, t: ms3() + 70, seed: 2 + u, l: 0 });
+          this.shk = 40;
+          this.zoom = 0.09;
+          this.wv = ms3();
+          boom(1.7, 1.1);
+          blip(60, 1.3, "sine", 0.9, 22);
+          sfx("punch", 1, 0.5);
+        } else {
+          this.shk = Math.max(this.shk, big ? 20 : 9);
+          boom(big ? 0.7 : 0.35, big ? 0.75 : 0.4);
+          blip(big ? 190 : 260 + i * 22, 0.22, "sawtooth", 0.07, 50);
+        }
+      });
+      D2.y0 = B.y;
+      D2.b = this.beat;
     }
     blood(x2, y, C, n, v0 = 300) {
       for (let i = 0; i < n; i++) {
@@ -3554,11 +3800,11 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         boomLite();
       }
       const p = pr((n.l - 1) * L.lane, 1), y = p.y - L.eh * 0.74;
-      const R2 = reach(n.l, save.hero);
+      const R3 = reach(n.l, save.hero);
       const mark2 = !j && (n.k === 6 || (this.combo + 1) % (this.lv > 1 ? 16 : 8) === 0);
-      if (!mark2) this.fx.push({ x: R2.x, y: R2.y, s: [190, 155, 125][j], t: ms3(), seed: n.i * 1.7 % 6, l: n.l });
+      if (!mark2) this.fx.push({ x: R3.x, y: R3.y, s: [190, 155, 125][j], t: ms3(), seed: n.i * 1.7 % 6, l: n.l });
       else {
-        this.pow.push({ x: clamp(R2.x + (n.l - 1) * 50 + (n.l === 1 ? 110 : 0), 130, V.W - 130), y: R2.y - 150, s: 220, t: ms3(), r: (n.i % 5 - 2) * 0.07 });
+        this.pow.push({ x: clamp(R3.x + (n.l - 1) * 50 + (n.l === 1 ? 110 : 0), 130, V.W - 130), y: R3.y - 150, s: 220, t: ms3(), r: (n.i % 5 - 2) * 0.07 });
         if (this.pow.length > 3) this.pow.shift();
       }
       if (n.k === 1) {
@@ -3572,7 +3818,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       const C = n.k === 1 ? ["#d8924a", "#8a5226", "#ffe0a0"] : [LC4[n.l], "#fff2b0", "#ffffff"];
       for (let i = 0; i < [18, 12, 7][j]; i++) {
         const a = Math.random() * TAU, v = 240 + Math.random() * 760;
-        this.parts.push({ x: R2.x, y: R2.y, vx: Math.cos(a) * v + (n.l - 1) * 260, vy: Math.sin(a) * v - 260, r: 5 + Math.random() * 12, a, c: hx(C[i % 3]), m: n.k === 1 ? 4 : 3 + (i % 3 === 1), t: ms3(), e: i % 3 === 1 ? 1 : 0 });
+        this.parts.push({ x: R3.x, y: R3.y, vx: Math.cos(a) * v + (n.l - 1) * 260, vy: Math.sin(a) * v - 260, r: 5 + Math.random() * 12, a, c: hx(C[i % 3]), m: n.k === 1 ? 4 : 3 + (i % 3 === 1), t: ms3(), e: i % 3 === 1 ? 1 : 0 });
       }
       this.hit = 1;
       this.zoom = Math.max(this.zoom, [0.05, 0.035, 0.02][j]);
@@ -3686,8 +3932,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
             if (Math.floor(o * 8) < Math.floor(this.ch * 8)) blip(160 + this.ch * 520, 0.12, "sawtooth", 0.09);
           }
           if (Math.random() < dt * (this.E >= 100 ? 70 : 26)) {
-            const a = Math.random() * TAU, R2 = 170 + Math.random() * 190, x2 = L.cx + L.hx + Math.cos(a) * R2, y = L.hero - 360 + Math.sin(a) * R2;
-            this.parts.push({ x: x2, y, vx: -Math.cos(a) * R2 * 2.6, vy: -Math.sin(a) * R2 * 2.6 - 420, r: 9 + Math.random() * 12, a, c: hx(Math.random() < 0.6 ? "#5af6ff" : "#ffe026"), m: 4, t: ms3(), e: 1 });
+            const a = Math.random() * TAU, R3 = 170 + Math.random() * 190, x2 = L.cx + L.hx + Math.cos(a) * R3, y = L.hero - 360 + Math.sin(a) * R3;
+            this.parts.push({ x: x2, y, vx: -Math.cos(a) * R3 * 2.6, vy: -Math.sin(a) * R3 * 2.6 - 420, r: 9 + Math.random() * 12, a, c: hx(Math.random() < 0.6 ? "#5af6ff" : "#ffe026"), m: 4, t: ms3(), e: 1 });
           }
         }
       } else this.hd = 0;
@@ -3717,7 +3963,10 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       this.parts = this.parts.filter((p) => p.r > 2 && T - p.t < 900).slice(-60);
       this.fx = this.fx.filter((p) => T - p.t < 210);
       this.pow = this.pow.filter((p) => T - p.t < 280);
-      if (this.ko) this.fall = Math.min(1.5, this.fall + dt * 0.6);
+      if (this.dead) {
+        this.dead.step(dt);
+        this.fall = Math.max(0, (this.dead.y - this.dead.y0) / (L.hy * 1.3));
+      }
       if (this.bs) {
         const B = bossAt(this.beat, this.fall);
         for (const f2 of this.fly) if (f2.boss && !f2.hx && T - f2.t > f2.boss) {
@@ -3734,7 +3983,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       }
       this.fly = this.fly.filter((p) => T - p.t < 1100);
       this.pops = this.pops.filter((p) => T - p.t < (p.k ? 900 : 560));
-      if (this.over && T - this.over.t > (this.st.n === 10 ? 2600 : 1500) && !this.sent) {
+      if (this.over && T - this.over.t > (this.st.n === 10 ? 2600 : 1500) && (!this.dead || this.dead.done) && !this.sent) {
         this.sent = 1;
         this.ck.stop();
         save.off = this.off;
@@ -3744,9 +3993,9 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     }
     view() {
       const b = this.beat, fr = b - Math.floor(b), pul = this.state === "pause" || this.over ? 0.1 : Math.exp(-fr * 4.5), T = ms3();
-      const si = clamp(Math.floor(b / BARS), 0, 99) % this.st.ord.length, O = this.st.ord, look = O[si], prev = b > BARS ? O[(si + O.length - 1) % O.length] : null, wipe = clamp(b % BARS / 1.5);
+      const lb = this.dead ? Math.min(b, Math.max(this.dead.b, Math.floor(this.dead.b / BARS) * BARS + BARS - 0.01)) : b, si = clamp(Math.floor(lb / BARS), 0, 99) % this.st.ord.length, O = this.st.ord, look = O[si], prev = b > BARS ? O[(si + O.length - 1) % O.length] : null, wipe = clamp(lb % BARS / 1.5);
       this.look = look;
-      this.si = Math.floor(b / BARS);
+      this.si = Math.floor(lb / BARS);
       const en = [], dk = [], dm = [], FAR = [5.6, 5, 4.3][this.lv];
       this.mk = [];
       this.ring = [9, 9, 9];
@@ -3876,7 +4125,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       }
       const wk = (T - this.wv) / 620, wav = wk < 1 ? { wav: ease(wk) * V.H * 0.95, wam: (1 - wk) * (save.flash ? 1 : 0.4) } : { wav: 0, wam: 0 };
       const sh2 = save.flash ? this.shk : this.shk * 0.2;
-      return { beat: b, time: T / 1e3 % 1e3, pul, look, prev, wipe, wseed: this.si * 3.7, en, fly, fx: fx2, pow, disc: disc2, thr: this.thr, adv: adv(b), sec: BARS * VEL, secs: Math.ceil(this.tr.beats / BARS), prog: b / this.tr.beats, fall: this.fall, parts: this.parts.slice(-64), ghost, ...wav, chg: this.ch, aura: sup ? 1 + pul * 0.25 : this.ch * 0.8, hero, pad: this.pad, ring: this.ring, hit: this.hit, bossHit: this.bossHit, hurt: save.flash ? this.hurt : this.hurt * 0.4, hot: b < this.hotEnd ? 1 : 0, low: this.hp < 30 && !this.over ? 1 : 0, fl: 0, cam: [(Math.random() - 0.5) * sh2, (Math.random() - 0.5) * sh2, this.roll + Math.sin(b * Math.PI / 16) * 6e-3, 1.035 + this.zoom + pul * 8e-3] };
+      return { beat: b, time: T / 1e3 % 1e3, pul, look, prev, wipe, wseed: this.si * 3.7, en, fly, fx: fx2, pow, disc: disc2, thr: this.thr, adv: adv(b), sec: BARS * VEL, secs: Math.ceil(this.tr.beats / BARS), prog: b / this.tr.beats, fall: this.fall, ko: this.dead, parts: this.parts.slice(-64), ghost, ...wav, chg: this.ch, aura: sup ? 1 + pul * 0.25 : this.ch * 0.8, hero, pad: this.pad, ring: this.ring, hit: this.hit, bossHit: this.bossHit, hurt: save.flash ? this.hurt : this.hurt * 0.4, hot: b < this.hotEnd ? 1 : 0, low: this.hp < 30 && !this.over ? 1 : 0, fl: 0, cam: [(Math.random() - 0.5) * sh2, (Math.random() - 0.5) * sh2, this.roll + Math.sin(b * Math.PI / 16) * 6e-3, 1.035 + this.zoom + pul * 8e-3] };
     }
     hud() {
       const W3 = V.W, H4 = V.H, b = this.beat, K = LOOK[this.look || "anime"], T = ms3(), P4 = V.port, fr = b - Math.floor(b), pul = Math.exp(-fr * 4.5);
@@ -3899,20 +4148,20 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         g.fillStyle = q;
         g.fillRect(0, H4 * 0.79, W3, H4 * 0.21 + 2);
       }
-      const R2 = P4 ? 96 : 66;
+      const R3 = P4 ? 96 : 66;
       for (let i = 0; i < 3; i++) {
-        const x2 = P4 ? W3 * (0.17 + i * 0.33) : [96, W3 / 2, W3 - 96][i], y = H4 - (P4 ? 122 : 86), k = this.pad[i], r = R2 * (1 - k * 0.1);
+        const x2 = P4 ? W3 * (0.17 + i * 0.33) : [96, W3 / 2, W3 - 96][i], y = H4 - (P4 ? 122 : 86), k = this.pad[i], r = R3 * (1 - k * 0.1);
         if (!P4 && i === 1) {
           if (!V.touch) continue;
         }
         if (!P4 && !V.touch) continue;
         g.save();
         g.translate(x2, y);
-        mid(pad(i, k > 0.15 ? 1 : 0, R2), 0, 0, 1 - k * 0.1, 0, { m: 1 + k, live: k > 0.05 ? 1 : 0 });
+        mid(pad(i, k > 0.15 ? 1 : 0, R3), 0, 0, 1 - k * 0.1, 0, { m: 1 + k, live: k > 0.05 ? 1 : 0 });
         const q = this.ring[i];
         if (q < 1) {
           g.globalAlpha = 1 - q * 0.8;
-          mid(halo(q < 0.36 ? 3 : i, R2), 0, 0, (1 - k * 0.1) * (1 + (q - 0.3) * 1.5));
+          mid(halo(q < 0.36 ? 3 : i, R3), 0, 0, (1 - k * 0.1) * (1 + (q - 0.3) * 1.5));
         }
         g.restore();
       }
@@ -3960,7 +4209,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         text(String(this.combo), cx, y, 74 + pul * 8, K.fg, { f: "brush", r: -0.08, oc: K.bg, ol: 12, max: 130 });
         text("HITS", cx + 4, y + 50, 26, K.pop, { f: "brush", r: -0.08, oc: K.bg });
       }
-      if (b > 13.5) {
+      if (b > 13.5 && !this.dead) {
         const w2 = P4 ? W3 - 150 : 300, x2 = P4 ? 75 : 92, y = P4 ? H4 - 268 : this.bs ? 106 : 74, h = P4 ? 26 : 22, full2 = this.E >= 100, v = this.sup ? clamp((this.supEnd - b) / this.supLen) : this.E / 100;
         const ec = this.sup ? Math.floor(T / 60) % 2 ? "#ffffff" : "#5af6ff" : full2 ? pul > 0.4 ? "#ffffff" : "#5af6ff" : "#19b8ff", el_ = this.ch >= 1 ? "#ffe026" : full2 || this.sup ? "#ffffff" : "#5af6ff";
         bar(x2, y, w2, h, v, ec, el_, 12);
@@ -3977,7 +4226,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
           text(String(this.drop.n), cx - k * 60, y, 84, "#ff334d", { f: "brush", r: -0.08 - k * 1.2, a: (1 - k) * 2, oc: K.bg, ol: 12 });
         }
       }
-      if (this.bs && !(b < 13.5) && !(this.ko && this.fall > 1)) {
+      if (this.bs && !(b < 13.5) && !(this.dead?.t > 0.7)) {
         const w2 = P4 ? W3 - 250 : 300, x2 = 92, y = P4 ? 84 : 72;
         bar(x2, y, w2, 24, this.boss, "#ff2bd1", "#ffffff");
         text("BIG BRAIN BROTHER", x2 + w2 / 2, y + 13, 20, "#fff", { f: "brush" });
