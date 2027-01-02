@@ -132,9 +132,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
   var A = { ctx: null, bufs: /* @__PURE__ */ new Map(), cur: null, loopSrc: null };
   function unlock() {
     if (!A.ctx) {
-      const C2 = window.AudioContext || window.webkitAudioContext;
-      if (!C2) return;
-      A.ctx = new C2({ latencyHint: "interactive" });
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      A.ctx = new C({ latencyHint: "interactive" });
       A.master = A.ctx.createDynamicsCompressor();
       A.master.threshold.value = -8;
       A.master.ratio.value = 6;
@@ -1230,197 +1230,6 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     return s;
   };
 
-  // v3/js/paint.js
-  var can2 = (w, h) => {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    return c;
-  };
-  var NV = 7;
-  var M = null;
-  var C = {};
-  function mask(i, S = 256) {
-    const c = can2(S, S), x2 = c.getContext("2d"), R = rnd(i * 71 + 13), o = S / 2, k = S / 256;
-    x2.fillStyle = "#fff";
-    x2.beginPath();
-    const n = 46, r0 = 34 + R() * 10;
-    for (let j = 0; j <= n; j++) {
-      const a = j / n * TAU, r = (r0 + R() * 15) * k;
-      x2[j ? "lineTo" : "moveTo"](o + Math.cos(a) * r, o + Math.sin(a) * r);
-    }
-    x2.fill();
-    for (let j = 0; j < 15; j++) {
-      const a = R() * TAU, l = (52 + R() * R() * 66) * k, w = (3 + R() * 9) * k, ex = o + Math.cos(a) * l, ey = o + Math.sin(a) * l, px = -Math.sin(a), py = Math.cos(a);
-      x2.beginPath();
-      x2.moveTo(o + Math.cos(a) * 26 * k + px * w * 1.7, o + Math.sin(a) * 26 * k + py * w * 1.7);
-      x2.quadraticCurveTo(o + Math.cos(a) * l * 0.6, o + Math.sin(a) * l * 0.6, ex + px * w * 0.3, ey + py * w * 0.3);
-      x2.lineTo(ex - px * w * 0.3, ey - py * w * 0.3);
-      x2.quadraticCurveTo(o + Math.cos(a) * l * 0.6, o + Math.sin(a) * l * 0.6, o + Math.cos(a) * 26 * k - px * w * 1.7, o + Math.sin(a) * 26 * k - py * w * 1.7);
-      x2.fill();
-      x2.beginPath();
-      x2.ellipse(ex, ey, w * (0.8 + R()), w * 0.7, a, 0, TAU);
-      x2.fill();
-      const q = l + (10 + R() * 22) * k;
-      if (q < o - 6) {
-        x2.beginPath();
-        x2.arc(o + Math.cos(a) * q, o + Math.sin(a) * q, w * (0.25 + R() * 0.45), 0, TAU);
-        x2.fill();
-      }
-    }
-    for (let j = 0; j < 34; j++) {
-      const a = R() * TAU, r = (50 + R() * 70) * k;
-      x2.beginPath();
-      x2.arc(o + Math.cos(a) * r, o + Math.sin(a) * r, (0.8 + R() * 2.6) * k, 0, TAU);
-      x2.fill();
-    }
-    return c;
-  }
-  function splat(i, col) {
-    const id = i + col;
-    if (C[id]) return C[id];
-    M || (M = Array.from({ length: NV }, (_, j) => mask(j)));
-    const m = M[i], c = can2(256, 256), x2 = c.getContext("2d");
-    const t = (fill, dx, dy, op) => {
-      const q = can2(256, 256), y = q.getContext("2d");
-      y.drawImage(m, 0, 0);
-      y.globalCompositeOperation = "source-in";
-      y.fillStyle = fill;
-      y.fillRect(0, 0, 256, 256);
-      if (dx || dy) {
-        y.globalCompositeOperation = "destination-out";
-        y.drawImage(m, dx, dy);
-      }
-      x2.globalAlpha = op;
-      x2.drawImage(q, 0, 0);
-      x2.globalAlpha = 1;
-    };
-    t("#0b0212", 0, 0, 0.8);
-    x2.globalCompositeOperation = "source-over";
-    {
-      const q = can2(256, 256), y = q.getContext("2d");
-      y.drawImage(m, 0, 0);
-      y.globalCompositeOperation = "source-in";
-      y.fillStyle = col;
-      y.fillRect(0, 0, 256, 256);
-      x2.globalCompositeOperation = "source-atop";
-      x2.drawImage(q, -2, -3);
-    }
-    x2.globalCompositeOperation = "source-over";
-    t("#000", -5, -6, 0.34);
-    t("#fff", 4, 5, 0.62);
-    return C[id] = c;
-  }
-  var Paint = class {
-    constructor() {
-      this.live = [];
-      this.drips = [];
-      this.w = 0;
-      this.t = 0;
-      this.idle = 9;
-    }
-    fit() {
-      const w = Math.round(V.W / 2), h = Math.round(V.H / 2);
-      if (this.w === w && this.h === h) return;
-      this.w = w;
-      this.h = h;
-      this.c = can2(w, h);
-      this.x = this.c.getContext("2d");
-      this.drips = [];
-    }
-    // x,y na tela; s tamanho; n escorridos
-    add(x2, y, s, col, n = 3) {
-      if (this.live.length > 9) return;
-      this.live.push({ x: x2, y, s, col, i: Math.random() * NV | 0, r: Math.random() * TAU, a: 0, n });
-      this.idle = 0;
-    }
-    // respingo na "parede" da tela: perto da borda do lado do golpe, para não esconder o jogo
-    wall(l, s, col, n) {
-      const W3 = V.W, H4 = V.H, p = V.port, r = Math.random, top = p ? H4 * 0.17 : H4 * 0.1;
-      let x2, y;
-      if (l === 1) {
-        x2 = W3 * (0.12 + r() * 0.76);
-        y = top + r() * H4 * 0.07;
-      } else {
-        x2 = l ? W3 * (0.93 + r() * 0.1) : W3 * (r() * 0.1 - 0.03);
-        y = top + r() * H4 * (p ? 0.42 : 0.5);
-      }
-      this.add(x2, y, s, col, n);
-    }
-    clear() {
-      this.live = [];
-      this.drips = [];
-      this.x?.clearRect(0, 0, this.w, this.h);
-      this.idle = 99;
-    }
-    step(dt, fast) {
-      this.fit();
-      const x2 = this.x;
-      this.idle += dt;
-      for (const q of this.live) {
-        q.a += dt / 0.09;
-        if (q.a >= 1) {
-          x2.save();
-          x2.translate(q.x / 2, q.y / 2);
-          x2.rotate(q.r);
-          x2.drawImage(splat(q.i, q.col), -q.s / 4, -q.s / 4, q.s / 2, q.s / 2);
-          x2.restore();
-          for (let i = 0; i < q.n; i++) this.drips.push({ x: q.x / 2 + (Math.random() - 0.5) * q.s * 0.17, y: q.y / 2 + q.s * 0.05, w: (2 + Math.random() * 3.4) * q.s / 260, l: q.s * (0.16 + Math.random() * 0.5), v: 26 + Math.random() * 90, col: q.col, d: 0 });
-        }
-      }
-      this.live = this.live.filter((q) => q.a < 1);
-      for (const d of this.drips) {
-        const m = Math.min(d.l - d.d, d.v * dt * (1 - d.d / d.l * 0.8));
-        d.d += Math.max(0.06, m);
-        x2.lineCap = "round";
-        x2.strokeStyle = "#0b0212";
-        x2.globalAlpha = 0.6;
-        x2.lineWidth = d.w + 1.6;
-        x2.beginPath();
-        x2.moveTo(d.x, d.y);
-        x2.lineTo(d.x, d.y + m + 1);
-        x2.stroke();
-        x2.globalAlpha = 1;
-        x2.strokeStyle = d.col;
-        x2.lineWidth = d.w;
-        x2.beginPath();
-        x2.moveTo(d.x, d.y - 3);
-        x2.lineTo(d.x, d.y + m);
-        x2.stroke();
-        d.y += m;
-      }
-      if (this.drips.length > 40) this.drips.splice(0, this.drips.length - 40);
-      this.drips = this.drips.filter((d) => d.d < d.l);
-      this.t += dt;
-      const k = fast ? 0.05 : 0.16;
-      if (this.t > k && this.idle < 14) {
-        this.t = 0;
-        x2.globalCompositeOperation = "destination-out";
-        x2.fillStyle = `rgba(0,0,0,${fast ? 0.12 : 0.05})`;
-        x2.fillRect(0, 0, this.w, this.h);
-        x2.globalCompositeOperation = "source-over";
-      } else if (this.idle >= 14 && this.idle < 20) {
-        x2.clearRect(0, 0, this.w, this.h);
-        this.idle = 30;
-      }
-    }
-    draw() {
-      if (!this.c || this.idle > 20) return;
-      g.globalAlpha = 0.93;
-      g.drawImage(this.c, 0, 0, V.W, V.H);
-      g.globalAlpha = 1;
-      for (const q of this.live) {
-        const k = 0.35 + 0.75 * clamp(q.a);
-        g.save();
-        g.translate(q.x, q.y);
-        g.rotate(q.r);
-        g.scale(k, k);
-        g.drawImage(splat(q.i, q.col), -q.s / 2, -q.s / 2, q.s, q.s);
-        g.restore();
-      }
-    }
-  };
-
   // v3/js/scene.js
   var cv2 = document.getElementById("gl");
   var gl;
@@ -1431,7 +1240,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   var H3 = 0;
   var G = { q: 1, ok: true, ms: 16 };
   var IN = "#16041f";
-  var can3 = (w, h) => {
+  var can2 = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
@@ -1503,7 +1312,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     return { t, w: src.naturalWidth || src.width, h: src.naturalHeight || src.height };
   }
   function city(near) {
-    const w = 1600, h = 520, c = can3(w, h), x2 = c.getContext("2d"), R = rnd(near ? 41 : 17), body2 = near ? "#2c0a4a" : "#5a1470", rim = near ? "#ffb02a" : "#ff5a9a", win = "#ffd84a";
+    const w = 1600, h = 520, c = can2(w, h), x2 = c.getContext("2d"), R = rnd(near ? 41 : 17), body2 = near ? "#2c0a4a" : "#5a1470", rim = near ? "#ffb02a" : "#ff5a9a", win = "#ffd84a";
     x2.lineJoin = "round";
     const tw = (X2, W_, T, k) => {
       const y = h - T;
@@ -1618,7 +1427,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     return c;
   }
   function speaker() {
-    const c = can3(300, 420), x2 = c.getContext("2d");
+    const c = can2(300, 420), x2 = c.getContext("2d");
     x2.fillStyle = "#2a0a46";
     x2.strokeStyle = IN;
     x2.lineWidth = 12;
@@ -1665,7 +1474,6 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     TX.amp = tex(speaker());
     TX.fire = tex(prop("fire", { win: "#ffd84a", grid: "#ff3df0", sky1: "#2c0a4a" }, 4));
     for (let l = 0; l < 3; l++) TX["disc" + l] = tex(await disc(l));
-    for (let i = 0; i < 5; i++) TX["gore" + i] = tex(mask(i, 220));
     await setSet(null);
   }
   var SET0 = { road: [["wall3", "amp", "fire", "tower"]], pk0: [0, 0, 1, 0.6], pk1: [0, 1], near: 1, boss: 0.74, cast: ["tv", "girl"], ga: ["#ff3df0", "#ffe52b"], th: { sky: ["#12041f", "#5a1a9a", "#c060ff"], sun: ["#ffe52b", "#ff2bd1", 0.9], floor: ["#4a0a5e", "#14041f"], win: "#ffd84a", grid: "#ff3df0", sky1: "#2c0a4a" } };
@@ -1684,8 +1492,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     } else N2.c0 = city(0);
     for (const k of new Set(n.road.flat())) if (k !== "amp" && k !== "fire") N2["r_" + k] = PROP[k] ? await propSvg(k, ...n.ga) : grit(prop(k, n.th, seed + 3), { amp: 1.3, seed, drip: 0.7 });
     N2.gate = await gate(...n.ga);
-    const C2 = [.../* @__PURE__ */ new Set([...n.cast, ...n.heavy ? [n.heavy] : []])];
-    for (const c of C2) for (let l = 0; l < 3; l++) N2[`c_${c}${l}`] = await sheet(c, l, 0.7);
+    const C = [.../* @__PURE__ */ new Set([...n.cast, ...n.heavy ? [n.heavy] : []])];
+    for (const c of C) for (let l = 0; l < 3; l++) N2[`c_${c}${l}`] = await sheet(c, l, 0.7);
     for (const k of Object.keys(TX)) if (/^(c0|r_|gate|c_)/.test(k)) {
       gl.deleteTexture(TX[k].t);
       delete TX[k];
@@ -1737,7 +1545,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     L.hy = V.H * (p ? 0.385 : 0.43);
     L.gy = V.H * (p ? 0.7 : 0.78);
     L.lane = p ? 214 : Math.min(290, V.W * 0.21);
-    L.eh = p ? 370 : 350;
+    L.eh = p ? 330 : 310;
     L.hero = V.H * (p ? 0.885 : 1.07);
     L.cx = V.W / 2;
     L.hx = -L.lane * 0.5;
@@ -1827,21 +1635,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       const p = pr((i - 1) * L.lane, 1), w = L.lane * 0.78;
       fx(1, p.x, p.y + w * 0.19, w, w * 0.38, { dep: 0.13, id: 0.27 + i * 0.01, lk: i + 1, col: LC2[i], seed: 0.25 + 0.35 * s.pad[i], k: s.ring[i] });
     }
-    if (s.stain) {
-      use(PR.sp);
-      set({ R });
-      for (const q of s.stain) {
-        const z = 1 + q.D - adv2;
-        if (z < 0.5 || z > 3) continue;
-        const p = pr(q.X, z), h = q.s * p.s;
-        spr("gore" + q.i, 0, 1, p.x, p.y + h * 0.5, h, { dep: 0.124, id: 0.256, tint: [...q.c, 1], sq: [1.5, 0.34] });
-      }
-      use(PR.fx);
-      set({ R });
-    }
     use(PR.sp);
     set({ R });
-    if (s.gore) for (const q of s.gore) spr("gore" + q.i, 0, 1, q.x, q.y + q.s / 2, q.s, { dep: 0.46, id: 0.6 + q.i * 4e-3, tint: [...q.c, 1], rot: q.r, fade: q.fade });
     use(PR.fx);
     set({ R });
     for (const e of s.en) fx(2, e.x, e.y + e.h * 0.05, e.h * 0.5, e.h * 0.1, { dep: 0.125, id: 0.15, col: [0.06, 0.01, 0.1] });
@@ -1878,7 +1673,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     if (s.aura > 0.05) {
       use(PR.fx);
       set({ R });
-      const x2 = L.cx + L.hx, y = L.hero - (V.port ? 290 : 270), z = (V.port ? 700 : 620) * s.aura;
+      const x2 = L.cx + L.hx, y = L.hero - (V.port ? 350 : 330), z = (V.port ? 840 : 760) * s.aura;
       fx(0, x2, y + z / 2, z, z, { dep: 0.87, id: 0.86, k: 0.72, seed: 1.3, rot: time * 2.2, col: [0.2, 0.75, 1], col2: [1, 1, 1] });
       fx(0, x2, y + z * 0.41, z * 0.82, z * 0.82, { dep: 0.88, id: 0.87, k: 0.74, seed: 2.9, rot: -time * 3, col: [1, 0.88, 0.15], col2: [1, 0.2, 0.8] });
     }
@@ -1913,7 +1708,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     use(PR.cp);
     gl.bindTexture(gl.TEXTURE_2D, F2.p.t[0]);
-    set({ T: 0, R, time, pul, hurt: s.hurt, hot: s.hot, low: s.low, fl: s.fl || 0, wav: s.wav || 0, wam: s.wam || 0, chg: s.chg || 0, amb: ST2.amb || 0, bt: beat + 400, ga: ST2.g2[0], gb: ST2.g2[1], wc: [(L.cx + L.hx) / V.W, 1 - (L.hero - (V.port ? 300 : 280)) / V.H], cam: s.cam });
+    set({ T: 0, R, time, pul, hurt: s.hurt, hot: s.hot, low: s.low, fl: s.fl || 0, wav: s.wav || 0, wam: s.wam || 0, chg: s.chg || 0, amb: ST2.amb || 0, bt: beat + 400, ga: ST2.g2[0], gb: ST2.g2[1], wc: [(L.cx + L.hx) / V.W, 1 - (L.hero - (V.port ? 360 : 340)) / V.H], cam: s.cam });
     quad();
   }
 
@@ -1953,7 +1748,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
 
   // v3/js/map.js
   var ms = () => performance.now();
-  var can4 = (w, h) => {
+  var can3 = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
@@ -2091,7 +1886,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     const open = () => clamp(save.open || 1, 1, 10) - 1;
     let deny = null, pop = neu ? ms() : 0;
     let sel = clamp(save.stage, 0, open()), s = from ?? sel, B = 0, st = 0, tr = null, arr = false, cam = null, spark = [], shk = 0, dragX = null, moved = false, hold = 0, last2 = ms();
-    const lm = can4(960, 540), L2 = lm.getContext("2d");
+    const lm = can3(960, 540), L2 = lm.getContext("2d");
     const pre = (i) => {
       for (let k = 0; k < 9; k++) img(`m${i + 1}_${k}`);
     }, keep = () => drop((k) => {
@@ -2452,7 +2247,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
 
   // v3/js/room.js
   var ms2 = () => performance.now();
-  var can5 = (w, h) => {
+  var can4 = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
@@ -2500,7 +2295,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   var noise = null;
   var snow = (x2, y, w, h, a) => {
     if (!noise) {
-      noise = can5(160, 90);
+      noise = can4(160, 90);
       const q = noise.getContext("2d"), I2 = q.createImageData(160, 90);
       for (let i = 0; i < I2.data.length; i += 4) {
         const v = Math.random() * 255;
@@ -2602,7 +2397,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         const key = W3 + "x" + H4;
         if (bk !== key) {
           bk = key;
-          BG2 = can5(W3 / 2 | 0, H4 / 2 | 0);
+          BG2 = can4(W3 / 2 | 0, H4 / 2 | 0);
           const x2 = BG2.getContext("2d");
           x2.scale(0.5, 0.5);
           const fl = P4 ? dy + 92 : dy - 20, q = x2.createLinearGradient(0, 0, 0, fl);
@@ -2953,8 +2748,6 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   }
 
   // v3/js/game.js
-  var PNT = new Paint();
-  var INK_L = ["#2bff5a", "#ffe52b", "#ff1f4f"];
   var LC3 = ["#22ff5a", "#ffe026", "#ff334d"];
   var LV = ["easy", "normal", "hard"];
   var BARS = 16;
@@ -3045,8 +2838,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
     }
   };
   var FRS = [
-    { idle: ["p1_idle", 6, [0, 1, 2, 3, 4, 5]], left: ["p1_left", 5, [1, 2, 2, 3, 3, 4]], up: ["p1_up", 10, [5, 6, 6, 7, 8, 9]], right: ["p1_right", 10, [5, 6, 6, 6, 7, 9]], hit: ["p1_hit", 5, [0, 1, 2, 3, 4]], h: 1 },
-    { idle: ["p2_idle", 11, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], left: ["p2_right", 8, [1, 3, 4, 4, 5, 6]], up: ["p2_up", 6, [0, 1, 2, 3, 4, 5]], right: ["p2_left", 6, [1, 2, 3, 3, 4, 5]], hit: ["p2_idle", 11, [3, 3, 4, 4, 5]], h: 1.16 }
+    { idle: ["p1_idle", 6, [0, 1, 2, 3, 4, 5]], left: ["p1_left", 5, [1, 1, 1, 2, 3, 4]], up: ["p1_up", 10, [5, 5, 6, 7, 8, 9]], right: ["p1_right", 10, [6, 6, 6, 7, 8, 9]], hit: ["p1_hit", 5, [0, 1, 2, 3, 4]], h: 1 },
+    { idle: ["p2_idle", 11, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], left: ["p2_right", 8, [4, 4, 4, 5, 6, 7]], up: ["p2_up", 6, [3, 3, 3, 4, 4, 5]], right: ["p2_left", 6, [3, 3, 3, 4, 5, 5]], hit: ["p2_idle", 11, [3, 3, 4, 4, 5]], h: 1.16 }
   ];
   var FA = (s, q) => {
     let i = 0;
@@ -3058,6 +2851,13 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
   var VEL = 0.45;
   var adv = (b) => b <= 0 ? b * VEL : VEL * (Math.floor(b) + b % 1 * 0.5 + ease(b % 1) * 0.5);
   var hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  var HH = () => (V.port ? 590 : 560) * FR().h;
+  var LUN = 0.15;
+  var FIST = [[[-0.38, 0.54], [0.086, 0.93], [0.42, 0.58]], [[-0.22, 0.58], [-0.1, 0.84], [0.15, 0.61]]];
+  var reach = (l, w) => {
+    const p = pr((l - 1) * L.lane, 1), [u, v] = FIST[w ? 1 : 0][l], h = HH() * (1 + LUN), x0 = L.cx + L.hx + u * h, y0 = L.hero - v * h, tx = p.x, ty = p.y + 16 - L.eh * 1.16 * (l === 1 ? 0.84 : 0.5), dx = clamp(tx - x0, -140, l === 0 ? 50 : 240), dy = clamp(ty - y0, -60, 50);
+    return { dx, dy, x: x0 + dx, y: y0 + dy };
+  };
   var Play = class {
     constructor(st, lv, buf) {
       const tr = st.tr;
@@ -3094,9 +2894,6 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         this.hpB = this.N.reduce((q, n) => q + (n.k === 6 ? 6 : n.k === 0 || n.k === 2 || n.k === 5 ? 1 : 0), 0) * 0.95;
       }
       this.disc = [];
-      this.gore = [];
-      this.stain = [];
-      PNT.clear();
       this.thr = 0;
       Object.assign(this, { E: 0, ch: 0, hs: [null, null, null], supEnd: -999, lk: -9, wh: [], wv: -9999 });
       this.tot = Q.filter((n) => n.k !== 3).length;
@@ -3155,30 +2952,9 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       this.an = { k: "up", t: ms3() };
       this.popAt(V.W / 2, L.hy * 0.72, save.hero ? say("TORNADO PUNK!", "PUNK TORNADO!") : "BASS DROP!", "#5af6ff", 2);
       if (good) this.popAt(V.W / 2, L.hy * 0.92, say("NA BATIDA! +4", "ON THE BEAT! +4"), "#ffe026", 1);
-      this.blood(L.cx + L.hx, L.hero - 300, ["#5af6ff", "#ffe026", "#ffffff"], 30, 300);
+      this.blood(L.cx + L.hx, L.hero - 360, ["#5af6ff", "#ffe026", "#ffffff"], 30, 300);
       for (const n of this.N) if (!n.s && n.k !== 3 && n.b > this.beat - 0.2 && n.b < this.beat + 2.4) this.land(n, 0);
       if (this.bs) this.strike(14, bossAt(this.beat), 1);
-      for (let i = 0; i < 7; i++) PNT.wall(i % 3, 230 + Math.random() * 170, this.ink(), 5);
-    }
-    ink(l) {
-      const I2 = this.st.set.ink;
-      return l != null && Math.random() < 0.42 ? INK_L[l] : I2[Math.random() * I2.length | 0];
-    }
-    gush(x2, y, l, j, big = 1) {
-      const T = ms3(), R = Math.random, c1 = this.ink(l), c2 = this.ink();
-      big *= [1, 0.9, 0.72][this.lv];
-      const s = [360, 280, 200][j] * big, D2 = l == null ? 0 : l - 1;
-      this.gore.push({ x: x2 + D2 * 30, y: y - 10, s, c: hx(c1), i: R() * 5 | 0, r: R() * TAU, t: T, vx: D2 * 420, vy: -130 });
-      if (j < 2) this.gore.push({ x: x2 - D2 * 20, y: y + 24, s: s * 0.68, c: hx(c2), i: R() * 5 | 0, r: R() * TAU, t: T - 20, vx: D2 * 160 + (R() - 0.5) * 200, vy: 60 });
-      for (let i = 0; i < [13, 8, 4][j] * [1, 0.85, 0.6][this.lv]; i++) {
-        const a = (D2 < 0 ? Math.PI : D2 > 0 ? 0 : -Math.PI / 2) + (R() - 0.5) * 2.5, v = 380 + R() * 1150;
-        this.parts.push({ x: x2, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 340, r: 7 + R() * R() * 34, a, c: hx(R() < 0.5 ? c1 : c2), m: 3, t: T, e: 0 });
-      }
-      this.stain.push({ D: adv(this.beat), X: (l == null ? 0 : D2 * L.lane) + (R() - 0.5) * 90, s: (120 + R() * 130) * big, c: hx(c1), i: R() * 5 | 0 });
-      if (this.stain.length > 12) this.stain.shift();
-      this.wn = (this.wn || 0) + 1;
-      if (j < 2 && l != null && this.wn % [2, 2, 4][this.lv] === 1) PNT.wall(l === 1 ? this.wn % 4 === 1 ? 0 : 2 : l, (j ? 130 : 190 + R() * 130) * big, c1, j ? 2 : 4);
-      if (!j && this.combo % 16 === 0) PNT.wall(1, 230 * big, c2, 5);
     }
     // golpe no vazio: trava um instante; insistir fora do ritmo derruba o combo
     whiff(t) {
@@ -3295,10 +3071,6 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       if (this.boss <= 0) return;
       this.boss = big === 2 && this.boss <= 0.36 ? 0 : Math.max(0.03, this.boss - d / this.hpB);
       this.bossHit = 1;
-      if (big) {
-        this.gush(B.x, B.y + B.h * 0.1, null, 0, 0.9);
-        PNT.add(B.x + (Math.random() - 0.5) * 190, B.y + (Math.random() - 0.5) * 90, 210, this.ink(), 6);
-      }
       this.blood(B.x, B.y, big ? ["#ffe026", "#ff3df0", "#ffffff"] : ["#ff3df0", "#ffe026"], big ? 18 : 6, big ? 260 : 120);
       this.shk = Math.max(this.shk, big ? 12 : 3);
       if (big) {
@@ -3315,10 +3087,10 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         this.shk = 30;
       }
     }
-    blood(x2, y, C2, n, v0 = 300) {
+    blood(x2, y, C, n, v0 = 300) {
       for (let i = 0; i < n; i++) {
         const a = Math.random() * TAU, v = v0 + Math.random() * 800;
-        this.parts.push({ x: x2, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, r: 9 + Math.random() * 24, a, c: hx(C2[i % C2.length]), m: 3, t: ms3(), e: 0 });
+        this.parts.push({ x: x2, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, r: 5 + Math.random() * 11, a, c: hx(C[i % C.length]), m: 3, t: ms3(), e: 0 });
       }
     }
     ouch(d) {
@@ -3328,15 +3100,11 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       this.hp -= d;
       this.hurt = 1;
       this.an = { k: "hit", t: ms3() };
-      if (d > 4) {
-        PNT.add(V.W * (0.25 + Math.random() * 0.5), V.H * (V.port ? 0.5 : 0.42), 330, "#ff1f5a", 6);
-        PNT.add(V.W * Math.random(), V.H * 0.3, 190, "#8a0a3a", 4);
-      }
       this.shk = 20;
       this.zoom = 0.05;
       this.roll += 0.03;
       sfx("hurt", 0.7, save.hero ? 1.45 : 1);
-      this.blood(L.cx + L.hx, L.hero - 440, ["#ffe026", "#ff2b7a", "#ffe026"], 16, 120);
+      this.blood(L.cx + L.hx, L.hero - 520, ["#ffffff", "#ffe026"], 8, 120);
       if (A.fil) {
         const t = A.ctx.currentTime;
         A.fil.frequency.cancelScheduledValues(t);
@@ -3361,11 +3129,11 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         boomLite();
       }
       const p = pr((n.l - 1) * L.lane, 1), y = p.y - L.eh * 0.74;
-      this.gush(p.x, y + 20, n.l, j, n.k === 1 ? 0.55 : 1);
+      const R = reach(n.l, save.hero);
       const mark = !j && (n.k === 6 || (this.combo + 1) % (this.lv > 1 ? 16 : 8) === 0);
-      if (!mark) this.fx.push({ x: p.x, y, s: [200, 165, 130][j], t: ms3(), seed: n.i * 1.7 % 6, l: n.l });
+      if (!mark) this.fx.push({ x: R.x, y: R.y, s: [190, 155, 125][j], t: ms3(), seed: n.i * 1.7 % 6, l: n.l });
       else {
-        this.pow.push({ x: clamp(p.x + (n.l - 1) * 90 + (n.l === 1 ? 60 : 0), 130, V.W - 130), y: y - 90, s: 240, t: ms3(), r: (n.i % 5 - 2) * 0.07 });
+        this.pow.push({ x: clamp(R.x + (n.l - 1) * 50 + (n.l === 1 ? 110 : 0), 130, V.W - 130), y: R.y - 150, s: 220, t: ms3(), r: (n.i % 5 - 2) * 0.07 });
         if (this.pow.length > 3) this.pow.shift();
       }
       if (n.k === 1) {
@@ -3376,10 +3144,10 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         this.disc.push({ l: n.l, x: p.x, y, t: ms3(), T: this.spb * 1e3, j, fin: n.fin, s: n.fin ? 290 : 200, r: n.i % 2 ? 1 : -1 });
         sfx("tape", 0.5, 1.5);
       } else if (n.k !== 4) this.fly.push({ boss: this.bs && this.boss > 0 && j < 2 ? Math.max(260, this.spb * 500) : 0, c: n.c, k: n.k, l: n.l, x: p.x, y: p.y, t: ms3(), j, r: n.i % 2 ? 1 : -1 });
-      const C2 = n.k === 1 ? ["#d8924a", "#8a5226", "#ffe0a0"] : [LC3[n.l], "#fff2b0", "#ff2bd1"];
+      const C = n.k === 1 ? ["#d8924a", "#8a5226", "#ffe0a0"] : [LC3[n.l], "#fff2b0", "#ffffff"];
       for (let i = 0; i < [18, 12, 7][j]; i++) {
         const a = Math.random() * TAU, v = 240 + Math.random() * 760;
-        this.parts.push({ x: p.x, y, vx: Math.cos(a) * v + (n.l - 1) * 260, vy: Math.sin(a) * v - 260, r: 8 + Math.random() * 20, a, c: hx(C2[i % 3]), m: n.k === 1 ? 4 : 3 + (i % 3 === 1), t: ms3(), e: i % 3 === 1 ? 1 : 0 });
+        this.parts.push({ x: R.x, y: R.y, vx: Math.cos(a) * v + (n.l - 1) * 260, vy: Math.sin(a) * v - 260, r: 5 + Math.random() * 12, a, c: hx(C[i % 3]), m: n.k === 1 ? 4 : 3 + (i % 3 === 1), t: ms3(), e: i % 3 === 1 ? 1 : 0 });
       }
       this.hit = 1;
       this.zoom = Math.max(this.zoom, [0.05, 0.035, 0.02][j]);
@@ -3471,21 +3239,17 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
             if (Math.floor(o * 8) < Math.floor(this.ch * 8)) blip(160 + this.ch * 520, 0.12, "sawtooth", 0.09);
           }
           if (Math.random() < dt * (this.E >= 100 ? 70 : 26)) {
-            const a = Math.random() * TAU, R = 170 + Math.random() * 190, x2 = L.cx + L.hx + Math.cos(a) * R, y = L.hero - 300 + Math.sin(a) * R;
+            const a = Math.random() * TAU, R = 170 + Math.random() * 190, x2 = L.cx + L.hx + Math.cos(a) * R, y = L.hero - 360 + Math.sin(a) * R;
             this.parts.push({ x: x2, y, vx: -Math.cos(a) * R * 2.6, vy: -Math.sin(a) * R * 2.6 - 420, r: 9 + Math.random() * 12, a, c: hx(Math.random() < 0.6 ? "#5af6ff" : "#ffe026"), m: 4, t: ms3(), e: 1 });
           }
         }
       } else this.hd = 0;
-      {
-        const s_ = this.beat - Math.max(0, this.si || 0) * BARS;
-        PNT.step(dt, s_ >= 0 && s_ < 0.9 && this.si > 0);
-      }
       if (this.sup && Math.floor(this.beat) !== this.sb) {
         this.sb = Math.floor(this.beat);
         this.wv = ms3();
         boomLite();
         this.shk = Math.max(this.shk, 12);
-        this.blood(L.cx + L.hx, L.hero - 320, ["#5af6ff", "#ffffff"], 7, 200);
+        this.blood(L.cx + L.hx, L.hero - 380, ["#5af6ff", "#ffffff"], 7, 200);
       }
       const f = (k, v) => this[k] = Math.max(0, this[k] - dt * v);
       f("hurt", 3);
@@ -3506,7 +3270,6 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       this.parts = this.parts.filter((p) => p.r > 2 && T - p.t < 900).slice(-60);
       this.fx = this.fx.filter((p) => T - p.t < 210);
       this.pow = this.pow.filter((p) => T - p.t < 280);
-      this.gore = this.gore.filter((p) => T - p.t < 420);
       if (this.ko) this.fall = Math.min(1.5, this.fall + dt * 0.6);
       if (this.bs) {
         const B = bossAt(this.beat, this.fall);
@@ -3579,7 +3342,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       }
       en.sort((a, c2) => c2.z - a.z);
       const fly = this.fly.map((f2) => {
-        const k2 = (T - f2.t) / 1e3, z = Math.max(0, k2 - 0.055);
+        const k2 = (T - f2.t) / 1e3, z = Math.max(0, k2 - 0.09);
         if (f2.food) {
           const e = ease(k2 / 0.7);
           return { food: 1, f: f2.f, x: lerp(f2.x, V.W / 2, e), y: f2.y - Math.sin(e * Math.PI) * 190 - e * 40, h: 120 * (1 - clamp((k2 - 0.55) * 5)), rot: k2 * 7 };
@@ -3594,7 +3357,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
           return { c: f2.c, k: f2.k, l: f2.l, f: 3, x: f2.hx + f2.r * 420 * q2, y: f2.hy + 40 - 300 * q2 + 1500 * q2 * q2, h: B2.h * 0.42, rot: f2.r * (9 + q2 * 12), dep: 0.3, flash: 0, fade: clamp(q2 * 2.2 - 0.5), sq: [1, 1] };
         }
         const u = f2.l === 1, big = f2.j === 0;
-        return { c: f2.c, k: f2.k, l: f2.l, f: k2 < 0.06 ? 0 : k2 < 0.2 ? 1 : k2 < 0.55 ? 2 : 3, x: f2.x + (u ? f2.r * 900 * z : (f2.l - 1) * (big ? 980 : 620) * z), y: f2.y + (u ? -640 * z + 1150 * z * z : -520 * z + 1150 * z * z), h: L.eh * 1.06 * Math.max(0.3, 1 - z * (u ? 0.8 : 0.35)), rot: (u ? f2.r : f2.l - 1) * z * (big ? 11 : 6), dep: 0.82, flash: k2 < 0.05 ? 0.42 : 0, fade: clamp(k2 * 3.4 - 1.1), sq: k2 < 0.055 ? [1.18, 0.84] : [1, 1] };
+        return { c: f2.c, k: f2.k, l: f2.l, f: k2 < 0.09 ? 0 : k2 < 0.22 ? 1 : k2 < 0.55 ? 2 : 3, x: f2.x + (u ? f2.r * 900 * z : (f2.l - 1) * (big ? 980 : 620) * z), y: f2.y + (u ? -640 * z + 1150 * z * z : -520 * z + 1150 * z * z), h: L.eh * 1.14 * Math.max(0.3, 1 - z * (u ? 0.8 : 0.35)), rot: (u ? f2.r : f2.l - 1) * z * (big ? 11 : 6), dep: 0.82, flash: k2 < 0.05 ? 0.42 : 0, fade: clamp(k2 * 3.4 - 1.1), sq: k2 < 0.09 ? [1.18, 0.84] : [1, 1] };
       });
       this.thr = 0;
       const B = bossAt(b, this.fall), disc2 = [];
@@ -3604,11 +3367,11 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
           continue;
         }
         if (u > 3.6) this.thr = Math.max(this.thr, (u - 3.6) / 0.4);
-        const p = pr((n2.l - 1) * L.lane, 1), ty = p.y - L.eh * 0.66, S = n2.fin ? 290 : 200, at_ = (u2) => {
+        const p = pr((n2.l - 1) * L.lane, 1), ty = p.y - L.eh * 0.66, S = n2.fin ? 290 : 200, at_2 = (u2) => {
           const k2 = clamp(1 - u2 / 4, 0, 1.06), e = k2 ** 1.7;
           return { x: lerp(B.x, p.x, e), y: lerp(B.y, ty, e) - Math.sin(Math.min(1, k2) * Math.PI) * 46, s: lerp(B.h * 0.2, S, k2 ** 2.2) };
-        }, q2 = at_(u);
-        disc2.push({ ...q2, l: n2.l, r: b * 2.4, tr: [at_(u + 0.14), at_(u + 0.28), at_(u + 0.42)], sq: 0.8 + 0.2 * Math.cos(b * Math.PI) ** 2 });
+        }, q2 = at_2(u);
+        disc2.push({ ...q2, l: n2.l, r: b * 2.4, tr: [at_2(u + 0.14), at_2(u + 0.28), at_2(u + 0.42)], sq: 0.8 + 0.2 * Math.cos(b * Math.PI) ** 2 });
         if (!this.told && u < 3.4) {
           this.told = 1;
           this.popAt(V.W / 2, L.hy * 0.8, say("REBATA O DISCO!", "HIT IT BACK!"), "#ffe026", 1);
@@ -3642,8 +3405,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       }
       f = k === "idle" ? IDL(seq, b) : FA(seq, q / du);
       const pun = k !== "idle" ? Math.exp(-q * 13) : 0, dir = k === "left" ? -1 : k === "right" ? 1 : 0, dead = this.over && !this.over.win ? ease((T - this.over.t) / 900) : 0;
-      const hh = (V.port ? 480 : 450) * fr_.h;
-      const hero = { n, c, f, x: Math.sin(b * Math.PI) * 7 + (dir * 62 + (k === "up" ? 40 : 0)) * pun - (k === "hit" ? 26 * pun : 0), y: (k === "idle" ? pul * 9 : 0) - (k === "up" ? 40 * pun : 0) + dead * 330, h: hh, sq: k === "idle" ? [1 + pul * 0.025, 1 - pul * 0.03] : [1 + (dir ? 0.1 : -0.06) * pun, 1 + (dir ? -0.06 : 0.12) * pun], rot: dir * 0.07 * pun + dead * 0.6, skew: 0, flash: k === "hit" ? 0.5 * pun : 0, tint: [1, 0.8, 0.2, b < this.hotEnd ? 0.12 + 0.14 * pul : 0] };
+      const hh = HH(), at_ = ["left", "up", "right"].indexOf(k), RC = at_ < 0 ? null : reach(at_, save.hero), lu = RC ? clamp(q / 0.025) * (1 - ease(clamp((q - 0.15) / 0.24))) : 0;
+      const hero = { n, c, f, x: Math.sin(b * Math.PI) * 7 + (RC ? RC.dx * lu : 0) - (k === "hit" ? 26 * pun : 0), y: (k === "idle" ? pul * 9 : 0) + (RC ? RC.dy * lu : 0) + dead * 330, h: hh * (1 + LUN * lu), sq: k === "idle" ? [1 + pul * 0.025, 1 - pul * 0.03] : [1 + (k === "hit" ? 0.05 * pun : 0), 1 - (k === "hit" ? 0.05 * pun : 0)], rot: dir * 0.03 * lu + dead * 0.6, skew: 0, flash: k === "hit" ? 0.5 * pun : 0, tint: [1, 0.8, 0.2, b < this.hotEnd ? 0.12 + 0.14 * pul : 0] };
       const sup = this.sup && !dead, ghost = [];
       if (sup) {
         const h2 = b, kk = ["left", "right", "up", "right"][Math.floor(h2) % 4], qq = h2 % 1, [n2, c2, s2] = fr_[kk], rise = -46 - Math.abs(Math.sin(b * Math.PI)) * 40, sp = save.hero && Math.floor(b) % 4 === 1 ? -1 : 1;
@@ -3659,14 +3422,10 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       }
       const wk = (T - this.wv) / 620, wav = wk < 1 ? { wav: ease(wk) * V.H * 0.95, wam: (1 - wk) * (save.flash ? 1 : 0.4) } : { wav: 0, wam: 0 };
       const sh2 = save.flash ? this.shk : this.shk * 0.2;
-      return { beat: b, time: T / 1e3 % 1e3, pul, look, prev, wipe, wseed: this.si * 3.7, en, fly, fx: fx2, pow, disc: disc2, thr: this.thr, adv: adv(b), sec: BARS * VEL, secs: Math.ceil(this.tr.beats / BARS), prog: b / this.tr.beats, fall: this.fall, stain: this.stain, gore: this.gore.map((q2) => {
-        const k2 = (T - q2.t) / 420, e = 1 - (1 - clamp(k2 * 3.2)) ** 3, z = k2 * 0.42;
-        return { x: q2.x + q2.vx * z, y: q2.y + q2.vy * z + 520 * z * z, s: q2.s * (0.3 + 0.78 * e), c: q2.c, i: q2.i, r: q2.r, fade: clamp(k2 * 1.7 - 0.72) };
-      }), parts: this.parts.slice(-64), ghost, ...wav, chg: this.ch, aura: sup ? 1 + pul * 0.25 : this.ch * 0.8, hero, pad: this.pad, ring: this.ring, hit: this.hit, bossHit: this.bossHit, hurt: save.flash ? this.hurt : this.hurt * 0.4, hot: b < this.hotEnd ? 1 : 0, low: this.hp < 30 && !this.over ? 1 : 0, fl: 0, cam: [(Math.random() - 0.5) * sh2, (Math.random() - 0.5) * sh2, this.roll + Math.sin(b * Math.PI / 16) * 6e-3, 1.035 + this.zoom + pul * 8e-3] };
+      return { beat: b, time: T / 1e3 % 1e3, pul, look, prev, wipe, wseed: this.si * 3.7, en, fly, fx: fx2, pow, disc: disc2, thr: this.thr, adv: adv(b), sec: BARS * VEL, secs: Math.ceil(this.tr.beats / BARS), prog: b / this.tr.beats, fall: this.fall, parts: this.parts.slice(-64), ghost, ...wav, chg: this.ch, aura: sup ? 1 + pul * 0.25 : this.ch * 0.8, hero, pad: this.pad, ring: this.ring, hit: this.hit, bossHit: this.bossHit, hurt: save.flash ? this.hurt : this.hurt * 0.4, hot: b < this.hotEnd ? 1 : 0, low: this.hp < 30 && !this.over ? 1 : 0, fl: 0, cam: [(Math.random() - 0.5) * sh2, (Math.random() - 0.5) * sh2, this.roll + Math.sin(b * Math.PI / 16) * 6e-3, 1.035 + this.zoom + pul * 8e-3] };
     }
     hud() {
       const W3 = V.W, H4 = V.H, b = this.beat, K = LOOK[this.look || "anime"], T = ms3(), P4 = V.port, fr = b - Math.floor(b), pul = Math.exp(-fr * 4.5);
-      PNT.draw();
       for (const m of (this.mk || []).slice().reverse()) {
         const z = m.s * (P4 ? 40 : 36) * (m.u < 1.05 ? 1.12 + pul * 0.16 : 1);
         g.save();
@@ -4156,7 +3915,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       p.ck.tick = () => p.ck.c = c;
       while (c < bt * p.spb) {
         c += 0.016;
-        for (const a of [p.fx, p.pow, p.gore, p.disc, p.fly, p.pops, p.parts, [p.an]]) for (const e of a) e.t -= 16;
+        for (const a of [p.fx, p.pow, p.disc, p.fly, p.pops, p.parts, [p.an]]) for (const e of a) e.t -= 16;
         p.wv -= 16;
         for (const n of p.N) if (n.mt) n.mt -= 16;
         p.update(0.016);
