@@ -2593,7 +2593,7 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
       },
       hud() {
         const W3 = V.W, H4 = V.H, P4 = V.port, t = ms2(), pul = Math.exp(-(B - Math.floor(B)) * 4.5), T = on ? (t - on) / 1e3 : 0;
-        const ts = P4 ? Math.min(1, H4 / 1330) : Math.min(1.08, H4 / 690, (W3 - 690) / 700), tx = P4 ? W3 / 2 - 350 * ts : Math.max(150, W3 * 0.37 - 350 * ts), ty = P4 ? H4 * 0.118 : Math.max(14, H4 - 712 * ts), sx = tx + SCR[0] * ts, sy = ty + SCR[1] * ts, sw = SCR[2] * ts, sh2 = SCR[3] * ts, dy = ty + 590 * ts, bs = P4 ? Math.min(1, H4 / 1400) : Math.min(0.86, (W3 - tx - 700 * ts - 40) / 680), bx = P4 ? W3 / 2 - 340 * bs : W3 - 680 * bs - 18, by = P4 ? H4 - 420 * bs - 34 : H4 - 420 * bs - 16;
+        const ts = P4 ? Math.min(1, H4 / 1330) : Math.min((H4 - 110) / 447, (W3 - 300) / 680), tx = P4 ? W3 / 2 - 350 * ts : W3 > 1700 ? 190 : 22, ty = P4 ? H4 * 0.118 : -143 * ts, sx = tx + SCR[0] * ts, sy = ty + SCR[1] * ts, sw = SCR[2] * ts, sh2 = SCR[3] * ts, dy = ty + 590 * ts, bs = P4 ? Math.min(1, H4 / 1400) : clamp((W3 - tx - 700 * ts - 30) / 680, 0.6, 0.86), bx = P4 ? W3 / 2 - 340 * bs : W3 - 680 * bs - 18, by = P4 ? H4 - 420 * bs - 34 : H4 - 420 * bs - 16;
         const zk = gone > 0 ? ease((t - gone) / 640) ** 2 : 0, zs = lerp(1, Math.max(W3 / sw, H4 / sh2) * 1.06, zk), fx2 = sx + sw / 2, fy = sy + sh2 / 2;
         g.save();
         g.translate(lerp(fx2, W3 / 2, zk), lerp(fy, H4 / 2, zk));
@@ -2690,10 +2690,13 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
           post("port1", 82, ty - 2, 122, -0.06);
           post("port3", W3 - 82, ty - 2, 122, 0.07);
         } else {
-          post("port1", 78, 132, 124, -0.05);
-          post("port3", tx + 700 * ts + 96, 130, 128, 0.05);
+          const a = tx + 690 * ts, m = (a + W3) / 2, two = W3 - a > 380;
+          if (two) {
+            post("port1", m - 105, 116, 124, -0.05);
+            post("port3", m + 105, 112, 128, 0.05);
+          } else post("port3", m, 124, Math.min(140, W3 - a - 70), 0.05);
         }
-        const nx = P4 ? W3 / 2 - 110 : bx + 60 * bs, ny = P4 ? Math.max(2, ty - 104) : Math.max(24, by - 190), ns = P4 ? 0.74 : 0.96, fk = Math.sin(t / 47) > -0.93 ? 1 : 0.35;
+        const nx = P4 ? W3 / 2 - 110 : bx + 40 * bs, ny = P4 ? Math.max(2, ty - 104) : by - 136, ns = P4 ? 0.74 : 0.84, fk = Math.sin(t / 47) > -0.93 ? 1 : 0.35;
         g.save();
         g.globalCompositeOperation = "lighter";
         g.globalAlpha = 0.22 * fk;
@@ -2703,12 +2706,14 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
         g.fillStyle = nl;
         g.fillRect(nx - 200, ny - 160, 640, 460);
         g.globalAlpha = (0.55 + 0.45 * pul) * fk;
-        put("neon", nx, ny, ns);
-        g.globalAlpha *= 0.7;
-        put("neon", nx, ny, ns);
+        if (P4 || nx > tx + 690 * ts) {
+          put("neon", nx, ny, ns);
+          g.globalAlpha *= 0.7;
+          put("neon", nx, ny, ns);
+        }
         g.restore();
         const ds = P4 ? W3 / 760 * 0.99 : 760 * ts / 760, dx = P4 ? 2 : tx - 30 * ts;
-        if (!P4) {
+        if (!P4 && W3 > 1700) {
           put("tower", 8, H4 - 620 * 0.74 - 6, 0.74);
           cone(8 + 125 * 0.74, H4 - 620 * 0.74 - 6 + 250 * 0.74, 84 * 0.74, pul);
           cone(8 + 125 * 0.74, H4 - 620 * 0.74 - 6 + 460 * 0.74, 96 * 0.74, pul);
@@ -2737,8 +2742,8 @@ vec3 style(vec2 u,vec2 P){vec4 m=K(u);bool sp=m.g>.25;vec2 s=P-vec2(R.x*.5,hy*.6
           put("cans", 196, gy - 118, 0.8);
           put("joy", 352, gy - 96, 0.78);
         } else {
-          put("cans", tx + 700 * ts - 60, H4 - 126, 0.84);
-          put("joy", tx - 40, H4 - 112, 0.78);
+          put("joy", tx - 4, H4 - 118, 0.84);
+          put("cans", bx - 150, H4 - 128, 0.84);
         }
         const lx = P4 ? W3 - 118 : bx + 560 * bs, ly = P4 ? gy - 206 : by - 150, ls = 0.92;
         lava(lx, ly, ls, t, pul);
